@@ -1,0 +1,3295 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <!-- Configurazione Viewport ottimizzata per iPhone 14 (390x844) con Safe Area -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Rosanna Nails">
+    <meta name="theme-color" content="#FCE4EC">
+    <title>Rosanna Nails</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                    },
+                    colors: {
+                        pinkbg: {
+                            light: '#FFF6F9',   /* Rosa chiarissimo per card */
+                            main: '#FCE4EC',    /* Sfondo principale rosa pastello */
+                            soft: '#F8BBD0',    /* Bordi rosa tenue */
+                            accent: '#EC407A',  /* Rosa vivace */
+                            primary: '#D81B60', /* Rosa intenso ad alto contrasto */
+                            dark: '#880E4F',    /* Accento prugna/rosa scuro */
+                            ink: '#2D1420'      /* Testo principale ad alta leggibilità */
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        :root {
+            --sat: env(safe-area-inset-top, 12px);
+            --sab: env(safe-area-inset-bottom, 20px);
+        }
+        body {
+            background-color: #F8C8DA;
+            color: #2D1420;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            overscroll-behavior-y: none;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .ios-glass {
+            background: rgba(255, 242, 247, 0.92);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0.6; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .animate-sheet {
+            animation: slideUp 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        input, select, textarea {
+            font-size: 16px !important; /* Evita lo zoom automatico di Safari su iPhone 14 */
+        }
+    </style>
+</head>
+<body class="min-h-screen flex justify-center">
+
+    <!-- Shell principale calibrata per iPhone 14 -->
+    <div id="app-shell" class="w-full max-w-[430px] min-h-screen bg-pinkbg-main flex flex-col relative shadow-2xl overflow-x-hidden">
+
+        <!-- HEADER FISSO STILE iOS -->
+        <header class="ios-glass sticky top-0 z-30 border-b border-pinkbg-soft px-3.5 pt-3 pb-2.5 flex items-center justify-between" style="padding-top: max(0.8rem, env(safe-area-inset-top));">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-pinkbg-accent to-pinkbg-primary text-white flex items-center justify-center shadow-sm shrink-0 font-extrabold text-sm tracking-tight">
+                    RN
+                </div>
+                <div class="min-w-0">
+                    <h1 id="header-title" class="text-base font-extrabold tracking-tight text-pinkbg-ink leading-tight truncate">Agenda</h1>
+                    <p id="header-subtitle" class="text-[11px] font-semibold text-pinkbg-dark/80 truncate">Rosanna Nails</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <!-- Gestione Categorie Personalizzabili -->
+                <button type="button" onclick="openCategoriesModal()" aria-label="Gestisci Categorie" class="w-9 h-9 rounded-2xl bg-pinkbg-light border border-pinkbg-soft text-pinkbg-primary flex items-center justify-center active:scale-95 transition">
+                    <i class="ph-bold ph-sliders-horizontal text-lg"></i>
+                </button>
+                <!-- Backup iCloud & Guida iPhone -->
+                <button type="button" onclick="openSettingsModal()" aria-label="Backup e Impostazioni" class="w-9 h-9 rounded-2xl bg-pinkbg-light border border-pinkbg-soft text-pinkbg-primary flex items-center justify-center active:scale-95 transition">
+                    <i class="ph-bold ph-gear-six text-lg"></i>
+                </button>
+                <!-- Azione Primaria (+) -->
+                <button type="button" id="header-add-btn" onclick="handlePrimaryAdd()" class="h-9 px-3 rounded-2xl bg-pinkbg-primary text-white font-bold text-xs flex items-center gap-1 shadow-md shadow-pinkbg-primary/25 active:scale-95 transition">
+                    <i class="ph-bold ph-plus text-sm"></i>
+                    <span id="header-add-label">Nuovo</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- CONTENUTO DINAMICO -->
+        <main id="main-content" class="flex-1 px-3.5 pt-3.5 pb-28 space-y-3.5">
+            <!-- Popolato via JS -->
+        </main>
+
+        <!-- TAB BAR INFERIORE A 5 VOCI OTTIMIZZATA PER IPHONE 14 -->
+        <nav class="ios-glass fixed bottom-0 w-full max-w-[430px] z-30 border-t border-pinkbg-soft px-1.5 pt-1.5" style="padding-bottom: max(0.7rem, env(safe-area-inset-bottom));">
+            <div class="grid grid-cols-5 gap-1">
+                <button type="button" onclick="switchTab('appointments')" id="tab-appointments" class="flex flex-col items-center justify-center py-1.5 rounded-2xl transition">
+                    <div class="relative">
+                        <i class="ph-fill ph-calendar-heart text-[22px]"></i>
+                        <span id="badge-appointments" class="hidden absolute -top-1 -right-2.5 min-w-[17px] h-[17px] px-1 rounded-full bg-pinkbg-primary text-white text-[10px] font-bold flex items-center justify-center">0</span>
+                    </div>
+                    <span class="text-[10px] font-bold mt-0.5">Agenda</span>
+                </button>
+
+                <button type="button" onclick="switchTab('clients')" id="tab-clients" class="flex flex-col items-center justify-center py-1.5 rounded-2xl transition">
+                    <i class="ph-fill ph-users-three text-[22px]"></i>
+                    <span class="text-[10px] font-bold mt-0.5">Clienti</span>
+                </button>
+
+                <button type="button" onclick="switchTab('inventory')" id="tab-inventory" class="flex flex-col items-center justify-center py-1.5 rounded-2xl transition">
+                    <div class="relative">
+                        <i class="ph-fill ph-package text-[22px]"></i>
+                        <span id="badge-inventory" class="hidden absolute -top-1 -right-2.5 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+                    </div>
+                    <span class="text-[10px] font-bold mt-0.5">Magazzino</span>
+                </button>
+
+                <button type="button" onclick="switchTab('finance')" id="tab-finance" class="flex flex-col items-center justify-center py-1.5 rounded-2xl transition">
+                    <i class="ph-fill ph-chart-bar text-[22px]"></i>
+                    <span class="text-[10px] font-bold mt-0.5">Bilancio</span>
+                </button>
+
+                <button type="button" onclick="switchTab('vouchers')" id="tab-vouchers" class="flex flex-col items-center justify-center py-1.5 rounded-2xl transition">
+                    <i class="ph-fill ph-gift text-[22px]"></i>
+                    <span class="text-[10px] font-bold mt-0.5">Buoni</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- TOAST NOTIFICHE (Senza alert()) -->
+        <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-[390px] pointer-events-none space-y-2"></div>
+
+        <!-- MODALE BOTTOM-SHEET UNIVERSALE -->
+        <div id="modal-backdrop" class="hidden fixed inset-0 z-40 bg-[#2D1420]/45 backdrop-blur-[2px] flex items-end justify-center">
+            <div id="modal-sheet" class="w-full max-w-[430px] max-h-[91vh] bg-pinkbg-light rounded-t-3xl border-t-2 border-pinkbg-soft shadow-2xl flex flex-col animate-sheet overflow-hidden">
+                <div class="w-full pt-2.5 pb-1 flex justify-center bg-pinkbg-light shrink-0 cursor-pointer" onclick="closeModal()">
+                    <div class="w-11 h-1.5 rounded-full bg-pinkbg-soft"></div>
+                </div>
+                <div class="px-4 py-2.5 border-b border-pinkbg-soft/70 flex items-center justify-between shrink-0">
+                    <h2 id="modal-title" class="text-base font-extrabold text-pinkbg-ink truncate pr-2">Titolo</h2>
+                    <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-pinkbg-main text-pinkbg-dark flex items-center justify-center active:scale-90 shrink-0">
+                        <i class="ph-bold ph-x text-base"></i>
+                    </button>
+                </div>
+                <div id="modal-body" class="p-4 overflow-y-auto space-y-3.5 pb-8"></div>
+            </div>
+        </div>
+
+        <!-- MODALE DI CONFERMA (Senza confirm()) -->
+        <div id="confirm-backdrop" class="hidden fixed inset-0 z-50 bg-[#2D1420]/55 backdrop-blur-[2px] flex items-center justify-center p-5">
+            <div class="w-full max-w-[340px] bg-pinkbg-light border-2 border-pinkbg-soft rounded-3xl p-5 shadow-2xl text-center space-y-4">
+                <div class="w-12 h-12 rounded-2xl bg-pinkbg-main text-pinkbg-primary mx-auto flex items-center justify-center">
+                    <i class="ph-fill ph-warning-circle text-3xl"></i>
+                </div>
+                <div>
+                    <h3 id="confirm-title" class="text-base font-extrabold text-pinkbg-ink">Conferma</h3>
+                    <p id="confirm-message" class="text-xs text-pinkbg-ink/80 mt-1 leading-relaxed"></p>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5 pt-1">
+                    <button type="button" id="confirm-cancel" class="py-2.5 px-4 rounded-2xl bg-pinkbg-main text-pinkbg-ink font-bold text-xs active:scale-95 transition">
+                        Annulla
+                    </button>
+                    <button type="button" id="confirm-ok" class="py-2.5 px-4 rounded-2xl bg-pinkbg-primary text-white font-bold text-xs shadow-md active:scale-95 transition">
+                        Conferma
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // =========================================================================
+        // GENERAZIONE DINAMICA ICONA HOME IPHONE ("Rosanna Nails")
+        // =========================================================================
+        function setupDynamicTouchIcon() {
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = 180;
+                canvas.height = 180;
+                const ctx = canvas.getContext('2d');
+
+                // Sfondo gradiente rosa elegante
+                const grad = ctx.createLinearGradient(0, 0, 180, 180);
+                grad.addColorStop(0, '#F48FB1');
+                grad.addColorStop(0.5, '#EC407A');
+                grad.addColorStop(1, '#AD1457');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, 180, 180);
+
+                // Cerchio interno luminoso
+                ctx.strokeStyle = 'rgba(255, 245, 248, 0.45)';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.arc(90, 90, 72, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Monogramma RN
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = '800 64px Inter, -apple-system, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('RN', 90, 82);
+
+                // Sottotitolo ROSANNA
+                ctx.font = '700 17px Inter, -apple-system, sans-serif';
+                ctx.fillStyle = '#FCE4EC';
+                ctx.fillText('ROSANNA', 90, 130);
+
+                const link = document.createElement('link');
+                link.rel = 'apple-touch-icon';
+                link.href = canvas.toDataURL('image/png');
+                document.head.appendChild(link);
+            } catch (err) {
+                console.warn('Touch icon non generata:', err);
+            }
+        }
+
+        // =========================================================================
+        // STATO, CATEGORIE PERSONALIZZABILI E STORAGE
+        // =========================================================================
+        const STORAGE_KEY = 'rosanna_nails_v2';
+
+        const DEFAULT_CATEGORIES = {
+            treatments: [
+                'Refill Gel',
+                'Ricostruzione Gel Cartina',
+                'Ricostruzione Acrygel',
+                'Copertura Gel Unghia Naturale',
+                'Semipermanente Rinforzato',
+                'Manicure Russa + Semipermanente',
+                'Pedicure + Semipermanente',
+                'Smontaggio + Trattamento Rinforzante',
+                'Riparazione Unghia Saltata/Sollevata'
+            ],
+            inventory: [
+                'Colori / Semipermanenti',
+                'Costruttori Gel & Acrygel',
+                'Basi & Top Coat',
+                'Liquidi & Preparatori',
+                'Lime & Punte Fresa',
+                'Decori & Nail Art',
+                'Monouso & Igiene'
+            ],
+            decorations: [
+                'Nessun decoro (Monocolore)',
+                'French Classico / Colorato',
+                'Babyboomer',
+                'Polvere Chrome / Glazed',
+                'Strass & Cristalli',
+                'Micropittura / Disegno a mano',
+                'Glitter / Foil / Stamping',
+                'Effetto Cat-Eye / Velvet'
+            ],
+            shapes: [
+                'Mandorla Corta',
+                'Mandorla Media',
+                'Mandorla Russa',
+                'Quadrata (Square)',
+                'Squoval',
+                'Ballerina (Coffin)',
+                'Ovale Naturale',
+                'Stiletto'
+            ],
+            expenses: [
+                'Rifornimento Gel & Colori',
+                'Lime, Punte & Consumabili',
+                'Attrezzature (Lampade/Fresa)',
+                'Igiene & Sterilizzazione',
+                'Corsi & Formazione',
+                'Altre Spese Studio'
+            ]
+        };
+
+        function getOffsetDateStr(offsetDays = 0) {
+            const d = new Date();
+            d.setDate(d.getDate() + offsetDays);
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        function getInitialSeedData() {
+            const today = getOffsetDateStr(0);
+            const tomorrow = getOffsetDateStr(1);
+            const daysAgo5 = getOffsetDateStr(-5);
+            const daysAgo18 = getOffsetDateStr(-18);
+            const daysAgo32 = getOffsetDateStr(-32);
+            const nextSixMonths = getOffsetDateStr(180);
+
+            return {
+                categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
+                clients: [
+                    {
+                        id: 'cli_1',
+                        name: 'Giulia Marchetti',
+                        phone: '347 892 1044',
+                        preferredShape: 'Mandorla Media',
+                        notes: 'Cuticole delicate: usare punta fiamma rossa a giri medi. Ama i rosa lattiginosi.',
+                        history: [
+                            {
+                                id: 'hist_101',
+                                date: daysAgo5,
+                                treatment: 'Refill Gel',
+                                productUsed: 'Gel Costruttore Milky Pink',
+                                colorUsed: 'Rosa Lattiginoso #02',
+                                decoration: 'Babyboomer',
+                                shape: 'Mandorla Media',
+                                price: 45,
+                                isFree: false,
+                                paymentMethod: 'POS/Carta',
+                                notes: 'Tenuta perfetta a 4 settimane, nessun sollevamento.'
+                            },
+                            {
+                                id: 'hist_102',
+                                date: daysAgo32,
+                                treatment: 'Ricostruzione Gel Cartina',
+                                productUsed: 'Base Rubber + Builder Rose Cover',
+                                colorUsed: 'Nude Cipria #11',
+                                decoration: 'Polvere Chrome / Glazed',
+                                shape: 'Mandorla Media',
+                                price: 65,
+                                isFree: false,
+                                paymentMethod: 'Contanti',
+                                notes: 'Allungamento con cartina da unghia molto corta.'
+                            }
+                        ]
+                    },
+                    {
+                        id: 'cli_2',
+                        name: 'Martina De Angelis',
+                        phone: '339 441 7820',
+                        preferredShape: 'Ballerina (Coffin)',
+                        notes: 'ALLERGIA HEMA: usare esclusivamente linea HEMA-Free ipoallergenica!',
+                        history: [
+                            {
+                                id: 'hist_103',
+                                date: daysAgo18,
+                                treatment: 'Refill Gel',
+                                productUsed: 'Costruttore HEMA-Free Nude',
+                                colorUsed: 'Rosso Ciliegia #48',
+                                decoration: 'Strass & Cristalli',
+                                shape: 'Ballerina (Coffin)',
+                                price: 50,
+                                isFree: false,
+                                paymentMethod: 'Contanti',
+                                notes: 'Punto luce su entrambi gli anulari.'
+                            },
+                            {
+                                id: 'hist_104',
+                                date: daysAgo5,
+                                treatment: 'Riparazione Unghia Saltata/Sollevata',
+                                productUsed: 'Acrygel HEMA-Free Clear',
+                                colorUsed: 'Rosso Ciliegia #48',
+                                decoration: 'Nessun decoro (Monocolore)',
+                                shape: 'Ballerina (Coffin)',
+                                price: 0,
+                                isFree: true,
+                                paymentMethod: 'Omaggio',
+                                notes: 'Sistemazione in garanzia indice mano destra urtato in palestra.'
+                            }
+                        ]
+                    },
+                    {
+                        id: 'cli_3',
+                        name: 'Elena Conti',
+                        phone: '328 559 0312',
+                        preferredShape: 'Squoval',
+                        notes: 'Lavora in ambito sanitario, tiene lunghezze corte e colori naturali.',
+                        history: [
+                            {
+                                id: 'hist_105',
+                                date: daysAgo32,
+                                treatment: 'Semipermanente Rinforzato',
+                                productUsed: 'Base Rubber Rose #04',
+                                colorUsed: 'Rosa Antico #24',
+                                decoration: 'Nessun decoro (Monocolore)',
+                                shape: 'Squoval',
+                                price: 35,
+                                isFree: false,
+                                paymentMethod: 'POS/Carta',
+                                notes: 'Superati i 30 giorni: da ricontattare per appuntamento refill.'
+                            }
+                        ]
+                    }
+                ],
+                appointments: [
+                    {
+                        id: 'apt_1',
+                        clientId: 'cli_1',
+                        clientName: 'Giulia Marchetti',
+                        date: today,
+                        time: '10:00',
+                        durationMin: 90,
+                        treatment: 'Refill Gel',
+                        price: 45,
+                        isFree: false,
+                        notes: 'Vorrebbe provare French rosato sottile.',
+                        completed: false
+                    },
+                    {
+                        id: 'apt_2',
+                        clientId: 'cli_2',
+                        clientName: 'Martina De Angelis',
+                        date: today,
+                        time: '15:30',
+                        durationMin: 90,
+                        treatment: 'Refill Gel',
+                        price: 50,
+                        isFree: false,
+                        notes: 'Preparare set HEMA-Free sul tavolo.',
+                        completed: false
+                    },
+                    {
+                        id: 'apt_3',
+                        clientId: 'cli_3',
+                        clientName: 'Elena Conti',
+                        date: tomorrow,
+                        time: '11:00',
+                        durationMin: 60,
+                        treatment: 'Semipermanente Rinforzato',
+                        price: 35,
+                        isFree: false,
+                        notes: 'Cambio colore nude.',
+                        completed: false
+                    }
+                ],
+                inventory: [
+                    {
+                        id: 'inv_1',
+                        name: 'Rosa Antico #24',
+                        category: 'Colori / Semipermanenti',
+                        brand: 'Linea Salon Pro',
+                        qty: 3,
+                        minQty: 1,
+                        unit: 'flaconi',
+                        unitCost: 9.90
+                    },
+                    {
+                        id: 'inv_2',
+                        name: 'Costruttore Milky Pink HEMA-Free 50ml',
+                        category: 'Costruttori Gel & Acrygel',
+                        brand: 'PureNail Lab',
+                        qty: 1,
+                        minQty: 2,
+                        unit: 'vasetti',
+                        unitCost: 24.50
+                    },
+                    {
+                        id: 'inv_3',
+                        name: 'Lime Mezzaluna 100/180',
+                        category: 'Lime & Punte Fresa',
+                        brand: 'ProFile',
+                        qty: 8,
+                        minQty: 15,
+                        unit: 'pz',
+                        unitCost: 1.20
+                    },
+                    {
+                        id: 'inv_4',
+                        name: 'Top Coat Glossy Senza Dispersione',
+                        category: 'Basi & Top Coat',
+                        brand: 'Linea Salon Pro',
+                        qty: 1,
+                        minQty: 2,
+                        unit: 'flaconi',
+                        unitCost: 11.50
+                    },
+                    {
+                        id: 'inv_5',
+                        name: 'Box Cristalli Luminosi Misti',
+                        category: 'Decori & Nail Art',
+                        brand: 'SparkleArt',
+                        qty: 2,
+                        minQty: 1,
+                        unit: 'box',
+                        unitCost: 14.00
+                    }
+                ],
+                expenses: [
+                    {
+                        id: 'exp_1',
+                        date: daysAgo18,
+                        category: 'Rifornimento Gel & Colori',
+                        supplier: 'Forniture Nail Italia',
+                        description: 'Ordine costruttori Milky, 4 colori primaverili e Top Coat',
+                        amount: 68.50
+                    },
+                    {
+                        id: 'exp_2',
+                        date: daysAgo5,
+                        category: 'Lime, Punte & Consumabili',
+                        supplier: 'ProFile Store',
+                        description: 'Pacco 25 lime 100/180 + 2 punte fresa carburo',
+                        amount: 42.00
+                    }
+                ],
+                vouchers: [
+                    {
+                        id: 'voc_1',
+                        code: 'ROSA-8492',
+                        buyerName: 'Marco Rinaldi',
+                        recipientName: 'Giulia Marchetti',
+                        initialAmount: 90,
+                        remainingAmount: 45,
+                        issueDate: daysAgo32,
+                        expiryDate: nextSixMonths,
+                        notes: 'Regalo Anniversario (2 sedute Refill)',
+                        usages: [
+                            { date: daysAgo32, amount: 45, note: 'Scalato per Refill Gel' }
+                        ]
+                    },
+                    {
+                        id: 'voc_2',
+                        code: 'ROSA-3105',
+                        buyerName: 'Sara Ferri',
+                        recipientName: 'Chiara Bellini',
+                        initialAmount: 50,
+                        remainingAmount: 50,
+                        issueDate: today,
+                        expiryDate: nextSixMonths,
+                        notes: 'Buono Regalo Compleanno',
+                        usages: []
+                    }
+                ]
+            };
+        }
+
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('nailstudio_rosa_v1');
+                if (!raw) {
+                    const seed = getInitialSeedData();
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
+                    return seed;
+                }
+                const parsed = JSON.parse(raw);
+                const mergedCategories = {
+                    treatments: Array.isArray(parsed.categories?.treatments) && parsed.categories.treatments.length ? parsed.categories.treatments : [...DEFAULT_CATEGORIES.treatments],
+                    inventory: Array.isArray(parsed.categories?.inventory) && parsed.categories.inventory.length ? parsed.categories.inventory : [...DEFAULT_CATEGORIES.inventory],
+                    decorations: Array.isArray(parsed.categories?.decorations) && parsed.categories.decorations.length ? parsed.categories.decorations : [...DEFAULT_CATEGORIES.decorations],
+                    shapes: Array.isArray(parsed.categories?.shapes) && parsed.categories.shapes.length ? parsed.categories.shapes : [...DEFAULT_CATEGORIES.shapes],
+                    expenses: Array.isArray(parsed.categories?.expenses) && parsed.categories.expenses.length ? parsed.categories.expenses : [...DEFAULT_CATEGORIES.expenses]
+                };
+
+                // Normalizza eventuali vecchi record della v1
+                const clients = (Array.isArray(parsed.clients) ? parsed.clients : []).map(c => ({
+                    ...c,
+                    history: (Array.isArray(c.history) ? c.history : []).map(h => ({
+                        ...h,
+                        productUsed: h.productUsed || h.products || '',
+                        colorUsed: h.colorUsed || '',
+                        decoration: h.decoration || 'Nessun decoro (Monocolore)',
+                        isFree: Boolean(h.isFree || Number(h.price) === 0),
+                        paymentMethod: h.paymentMethod || (Number(h.price) === 0 ? 'Omaggio' : 'Contanti')
+                    }))
+                }));
+
+                return {
+                    categories: mergedCategories,
+                    clients,
+                    appointments: Array.isArray(parsed.appointments) ? parsed.appointments : [],
+                    inventory: Array.isArray(parsed.inventory) ? parsed.inventory : [],
+                    expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
+                    vouchers: Array.isArray(parsed.vouchers) ? parsed.vouchers : []
+                };
+            } catch (e) {
+                console.error('Errore lettura storage:', e);
+                return getInitialSeedData();
+            }
+        }
+
+        let appData = loadData();
+
+        const nowDate = new Date();
+        let uiState = {
+            activeTab: 'appointments',
+            appointmentFilterMode: 'date',
+            selectedDate: getOffsetDateStr(0),
+            clientSearch: '',
+            selectedClientId: null,
+            inventoryCatIndex: -1, // -1 = Tutti
+            inventoryOnlyLow: false,
+            financeSubTab: 'report', // 'report' | 'incomes' | 'expenses'
+            reportYear: nowDate.getFullYear(),
+            reportMonth: String(nowDate.getMonth() + 1).padStart(2, '0'), // 'ALL' oppure '01'..'12'
+            voucherSearch: '',
+            activeCategoryGroup: 'treatments'
+        };
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+                updateBadges();
+            } catch (e) {
+                showToast('Memoria piena o non accessibile', 'error');
+            }
+        }
+
+        // =========================================================================
+        // UTILITÀ GENERALI
+        // =========================================================================
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function formatDateIT(dateStr) {
+            if (!dateStr) return '-';
+            const parts = String(dateStr).split('-');
+            if (parts.length !== 3) return dateStr;
+            const months = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'];
+            const mIdx = parseInt(parts[1], 10) - 1;
+            return `${parts[2]} ${months[mIdx] || parts[1]} ${parts[0]}`;
+        }
+
+        function formatCurrency(val) {
+            const num = Number(val) || 0;
+            return num.toLocaleString('it-IT', { style: 'currency', currency: 'EUR' });
+        }
+
+        function generateId(prefix) {
+            return `${prefix}_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
+        }
+
+        function generateUniqueVoucherCode() {
+            let code = '';
+            let exists = true;
+            while (exists) {
+                const digits = Math.floor(1000 + Math.random() * 9000);
+                code = `ROSA-${digits}`;
+                exists = appData.vouchers.some(v => v.code.toUpperCase() === code);
+            }
+            return code;
+        }
+
+        function daysSince(dateStr) {
+            if (!dateStr) return null;
+            const parts = dateStr.split('-').map(Number);
+            if (parts.length !== 3) return null;
+            const target = new Date(parts[0], parts[1] - 1, parts[2]);
+            const todayParts = getOffsetDateStr(0).split('-').map(Number);
+            const today = new Date(todayParts[0], todayParts[1] - 1, todayParts[2]);
+            return Math.round((today - target) / (1000 * 60 * 60 * 24));
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === 'error'
+                ? 'bg-rose-700 text-white border-rose-300'
+                : 'bg-pinkbg-ink text-pinkbg-light border-pinkbg-soft';
+            const icon = type === 'error' ? 'ph-warning-octagon' : 'ph-check-circle';
+
+            toast.className = `${bgClass} border px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs font-semibold transition-all duration-300 opacity-0 -translate-y-2`;
+            toast.innerHTML = `<i class="ph-fill ${icon} text-lg text-pinkbg-accent shrink-0"></i><span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('opacity-0', '-translate-y-2');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        function askConfirm(title, message, onConfirm) {
+            const backdrop = document.getElementById('confirm-backdrop');
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            backdrop.classList.remove('hidden');
+
+            const btnCancel = document.getElementById('confirm-cancel');
+            const btnOk = document.getElementById('confirm-ok');
+
+            const cleanup = () => {
+                backdrop.classList.add('hidden');
+                btnCancel.onclick = null;
+                btnOk.onclick = null;
+            };
+
+            btnCancel.onclick = cleanup;
+            btnOk.onclick = () => {
+                cleanup();
+                onConfirm();
+            };
+        }
+
+        function openModal(title, innerHtml) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-body').innerHTML = innerHtml;
+            document.getElementById('modal-backdrop').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('modal-backdrop').classList.add('hidden');
+            document.getElementById('modal-body').innerHTML = '';
+        }
+
+        document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+            if (e.target.id === 'modal-backdrop') closeModal();
+        });
+
+        function copyVoucherCode(voucherId) {
+            const v = appData.vouchers.find(x => x.id === voucherId);
+            if (!v) return;
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = v.code;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast(`Codice ${v.code} copiato!`);
+            } catch (err) {
+                showToast('Impossibile copiare automaticamente', 'error');
+            }
+        }
+
+        // =========================================================================
+        // GESTIONE CATEGORIE PERSONALIZZABILI (CON AGGIORNAMENTO A CASCATA)
+        // =========================================================================
+        const CATEGORY_GROUP_META = {
+            treatments: { label: 'Tipi di Lavoro', icon: 'ph-sparkle', hint: 'Usati in Agenda e nello Storico Lavori' },
+            inventory: { label: 'Magazzino', icon: 'ph-package', hint: 'Categorie dei prodotti e materiali' },
+            decorations: { label: 'Decori / Nail Art', icon: 'ph-paint-brush-broad', hint: 'Selezionabili nei lavori eseguiti' },
+            shapes: { label: 'Forme Unghia', icon: 'ph-hand-palm', hint: 'Forme preferite ed eseguite' },
+            expenses: { label: 'Voci di Spesa', icon: 'ph-receipt', hint: 'Categorie per rifornimento materiali e costi' }
+        };
+
+        function openCategoriesModal(groupKey = null) {
+            if (groupKey) uiState.activeCategoryGroup = groupKey;
+            const currentGroup = uiState.activeCategoryGroup;
+            const list = appData.categories[currentGroup] || [];
+            const meta = CATEGORY_GROUP_META[currentGroup];
+
+            const groupTabs = Object.keys(CATEGORY_GROUP_META).map(k => {
+                const active = k === currentGroup;
+                return `<button type="button" onclick="openCategoriesModal('${k}')" class="shrink-0 px-3 py-2 rounded-2xl text-xs font-bold border transition ${active ? 'bg-pinkbg-primary text-white border-pinkbg-primary shadow-sm' : 'bg-white text-pinkbg-ink/80 border-pinkbg-soft'}">${escapeHtml(CATEGORY_GROUP_META[k].label)}</button>`;
+            }).join('');
+
+            const rowsHtml = list.map((item, idx) => `
+                <div class="bg-white border border-pinkbg-soft rounded-2xl p-2.5 flex items-center justify-between gap-2">
+                    <input type="text" id="cat-edit-${idx}" value="${escapeHtml(item)}"
+                        class="flex-1 h-9 px-2.5 rounded-xl bg-pinkbg-light/60 border border-transparent focus:border-pinkbg-primary focus:bg-white text-xs font-bold text-pinkbg-ink focus:outline-none">
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="renameCategoryItem('${currentGroup}', ${idx})" class="px-2.5 h-8 rounded-xl bg-pinkbg-main text-pinkbg-primary font-bold text-[11px] active:scale-95">
+                            Salva
+                        </button>
+                        <button type="button" onclick="deleteCategoryItem('${currentGroup}', ${idx})" aria-label="Elimina voce" class="w-8 h-8 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center active:scale-90">
+                            <i class="ph-bold ph-trash text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            openModal('Personalizza Categorie', `
+                <div class="space-y-3.5">
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                        ${groupTabs}
+                    </div>
+
+                    <div class="bg-pinkbg-main/80 border border-pinkbg-soft rounded-2xl p-3">
+                        <p class="text-xs font-extrabold text-pinkbg-dark">${escapeHtml(meta.label)}</p>
+                        <p class="text-[11px] text-pinkbg-ink/75 mt-0.5">${escapeHtml(meta.hint)}. Se rinomini una voce e premi <strong>Salva</strong>, verranno aggiornate in automatico anche tutte le schede già registrate!</p>
+                    </div>
+
+                    <form onsubmit="addCategoryItem(event, '${currentGroup}')" class="flex items-center gap-2">
+                        <input type="text" id="new-cat-input" required placeholder="Nuova voce in ${escapeHtml(meta.label)}..."
+                            class="flex-1 h-11 px-3 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink text-xs font-semibold focus:outline-none focus:border-pinkbg-primary">
+                        <button type="submit" class="h-11 px-4 rounded-2xl bg-pinkbg-primary text-white font-bold text-xs shadow-sm active:scale-95 shrink-0">
+                            + Aggiungi
+                        </button>
+                    </form>
+
+                    <div class="space-y-2 max-h-[42vh] overflow-y-auto pr-0.5">
+                        ${rowsHtml || '<p class="text-xs text-center text-pinkbg-ink/60 py-4">Nessuna categoria presente.</p>'}
+                    </div>
+                </div>
+            `);
+        }
+
+        function addCategoryItem(e, groupKey) {
+            e.preventDefault();
+            const input = document.getElementById('new-cat-input');
+            const val = input.value.trim();
+            if (!val) return;
+            const arr = appData.categories[groupKey];
+            if (arr.some(x => x.toLowerCase() === val.toLowerCase())) {
+                showToast('Questa voce esiste già', 'error');
+                return;
+            }
+            arr.push(val);
+            saveData();
+            renderApp();
+            openCategoriesModal(groupKey);
+            showToast('Nuova categoria aggiunta!');
+        }
+
+        function renameCategoryItem(groupKey, idx) {
+            const arr = appData.categories[groupKey];
+            const oldName = arr[idx];
+            const input = document.getElementById(`cat-edit-${idx}`);
+            if (!input) return;
+            const newName = input.value.trim();
+
+            if (!newName) {
+                showToast('Il nome non può essere vuoto', 'error');
+                return;
+            }
+            if (newName === oldName) {
+                showToast('Nessuna modifica da salvare');
+                return;
+            }
+            if (arr.some((x, i) => i !== idx && x.toLowerCase() === newName.toLowerCase())) {
+                showToast('Esiste già una categoria con questo nome', 'error');
+                return;
+            }
+
+            arr[idx] = newName;
+            let updatedRecords = 0;
+
+            // Aggiornamento a cascata su tutti i dati esistenti
+            if (groupKey === 'treatments') {
+                appData.appointments.forEach(a => {
+                    if (a.treatment === oldName) { a.treatment = newName; updatedRecords++; }
+                });
+                appData.clients.forEach(c => {
+                    (c.history || []).forEach(h => {
+                        if (h.treatment === oldName) { h.treatment = newName; updatedRecords++; }
+                    });
+                });
+            } else if (groupKey === 'inventory') {
+                appData.inventory.forEach(i => {
+                    if (i.category === oldName) { i.category = newName; updatedRecords++; }
+                });
+            } else if (groupKey === 'decorations') {
+                appData.clients.forEach(c => {
+                    (c.history || []).forEach(h => {
+                        if (h.decoration === oldName) { h.decoration = newName; updatedRecords++; }
+                    });
+                });
+            } else if (groupKey === 'shapes') {
+                appData.clients.forEach(c => {
+                    if (c.preferredShape === oldName) { c.preferredShape = newName; updatedRecords++; }
+                    (c.history || []).forEach(h => {
+                        if (h.shape === oldName) { h.shape = newName; updatedRecords++; }
+                    });
+                });
+            } else if (groupKey === 'expenses') {
+                appData.expenses.forEach(ex => {
+                    if (ex.category === oldName) { ex.category = newName; updatedRecords++; }
+                });
+            }
+
+            saveData();
+            renderApp();
+            openCategoriesModal(groupKey);
+            showToast(`Categoria aggiornata (${updatedRecords} voci collegate aggiornate)`);
+        }
+
+        function deleteCategoryItem(groupKey, idx) {
+            const arr = appData.categories[groupKey];
+            if (arr.length <= 1) {
+                showToast('Mantieni almeno una voce in questa lista', 'error');
+                return;
+            }
+            const targetName = arr[idx];
+            askConfirm('Elimina Categoria', `Vuoi eliminare "${targetName}" dall'elenco? Le schede storiche già salvate manterranno il testo inserito.`, () => {
+                arr.splice(idx, 1);
+                if (groupKey === 'inventory') uiState.inventoryCatIndex = -1;
+                saveData();
+                renderApp();
+                openCategoriesModal(groupKey);
+                showToast('Categoria rimossa');
+            });
+        }
+
+        // =========================================================================
+        // INTEGRAZIONE APPLE CALENDAR (.ICS) PER IPHONE 14
+        // =========================================================================
+        function exportAppointmentToAppleCalendar(aptId) {
+            const apt = appData.appointments.find(a => a.id === aptId);
+            if (!apt) return;
+
+            const dateClean = apt.date.replace(/-/g, '');
+            const timeParts = (apt.time || '10:00').split(':').map(Number);
+            const startH = String(timeParts[0] || 10).padStart(2, '0');
+            const startM = String(timeParts[1] || 0).padStart(2, '0');
+
+            // Calcolo orario fine in base alla durata (default 90 min)
+            const dur = Number(apt.durationMin) || 90;
+            const totalEndMinutes = (timeParts[0] * 60) + (timeParts[1] || 0) + dur;
+            const endH = String(Math.floor(totalEndMinutes / 60) % 24).padStart(2, '0');
+            const endM = String(totalEndMinutes % 60).padStart(2, '0');
+
+            const dtStart = `${dateClean}T${startH}${startM}00`;
+            const dtEnd = `${dateClean}T${endH}${endM}00`;
+            const priceText = apt.isFree ? 'OMAGGIO / Garanzia (0 EUR)' : `${apt.price} EUR`;
+            const cleanNotes = (apt.notes || '').replace(/\r?\n/g, ' ');
+
+            const icsLines = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//Rosanna Nails//iPhone App//IT',
+                'CALSCALE:GREGORIAN',
+                'BEGIN:VEVENT',
+                `UID:${apt.id}@rosannanails.local`,
+                `DTSTAMP:${dtStart}`,
+                `DTSTART:${dtStart}`,
+                `DTEND:${dtEnd}`,
+                `SUMMARY:${apt.clientName} - ${apt.treatment}`,
+                `DESCRIPTION:Trattamento: ${apt.treatment}\\nImporto: ${priceText}\\nNote: ${cleanNotes}`,
+                'LOCATION:Rosanna Nails Studio',
+                'BEGIN:VALARM',
+                'TRIGGER:-PT60M',
+                'ACTION:DISPLAY',
+                'DESCRIPTION:Promemoria Appuntamento Rosanna Nails',
+                'END:VALARM',
+                'END:VEVENT',
+                'END:VCALENDAR'
+            ].join('\r\n');
+
+            const blob = new Blob([icsLines], { type: 'text/calendar;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `RosannaNails_${apt.date}_${apt.time.replace(':', '')}.ics`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+            showToast('Evento pronto per Calendario Apple!');
+        }
+
+        // Messaggio promemoria WhatsApp rapido con 1 tocco
+        function sendWhatsAppReminder(aptId) {
+            const apt = appData.appointments.find(a => a.id === aptId);
+            if (!apt) return;
+            const cli = appData.clients.find(c => c.id === apt.clientId);
+            if (!cli || !cli.phone) {
+                showToast('Inserisci il numero di telefono nella scheda cliente per inviare WhatsApp', 'error');
+                return;
+            }
+            let digits = cli.phone.replace(/\D+/g, '');
+            if (digits.length === 10 && digits.startsWith('3')) {
+                digits = '39' + digits;
+            }
+            const msg = `Ciao ${apt.clientName}! Ti ricordo il nostro appuntamento da Rosanna Nails per ${formatDateIT(apt.date)} alle ore ${apt.time} (${apt.treatment}). A presto!`;
+            const waUrl = `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`;
+            window.open(waUrl, '_blank', 'noopener');
+        }
+
+        // =========================================================================
+        // NAVIGAZIONE E HEADER
+        // =========================================================================
+        function switchTab(tab) {
+            uiState.activeTab = tab;
+            if (tab !== 'clients') {
+                uiState.selectedClientId = null;
+            }
+            renderApp();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function handlePrimaryAdd() {
+            if (uiState.activeTab === 'appointments') {
+                openAppointmentModal();
+            } else if (uiState.activeTab === 'clients') {
+                if (uiState.selectedClientId) {
+                    openWorkHistoryModal(uiState.selectedClientId);
+                } else {
+                    openClientModal();
+                }
+            } else if (uiState.activeTab === 'inventory') {
+                openInventoryModal();
+            } else if (uiState.activeTab === 'finance') {
+                openExpenseModal();
+            } else if (uiState.activeTab === 'vouchers') {
+                openVoucherModal();
+            }
+        }
+
+        function updateBadges() {
+            const today = getOffsetDateStr(0);
+            const todayPending = appData.appointments.filter(a => a.date === today && !a.completed).length;
+            const aptBadge = document.getElementById('badge-appointments');
+            if (todayPending > 0) {
+                aptBadge.textContent = todayPending;
+                aptBadge.classList.remove('hidden');
+            } else {
+                aptBadge.classList.add('hidden');
+            }
+
+            const lowStockCount = appData.inventory.filter(item => Number(item.qty) <= Number(item.minQty)).length;
+            const invBadge = document.getElementById('badge-inventory');
+            if (lowStockCount > 0) {
+                invBadge.textContent = lowStockCount;
+                invBadge.classList.remove('hidden');
+            } else {
+                invBadge.classList.add('hidden');
+            }
+        }
+
+        function renderApp() {
+            updateBadges();
+
+            const tabs = ['appointments', 'clients', 'inventory', 'finance', 'vouchers'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                if (!btn) return;
+                if (t === uiState.activeTab) {
+                    btn.className = 'flex flex-col items-center justify-center py-1.5 rounded-2xl bg-pinkbg-soft/65 text-pinkbg-primary transition';
+                } else {
+                    btn.className = 'flex flex-col items-center justify-center py-1.5 rounded-2xl text-pinkbg-ink/60 hover:text-pinkbg-primary transition';
+                }
+            });
+
+            const titleEl = document.getElementById('header-title');
+            const subEl = document.getElementById('header-subtitle');
+            const addLabel = document.getElementById('header-add-label');
+
+            if (uiState.activeTab === 'appointments') {
+                titleEl.textContent = 'Agenda';
+                subEl.textContent = `Rosanna Nails • ${formatDateIT(getOffsetDateStr(0))}`;
+                addLabel.textContent = 'Fissa';
+                renderAppointmentsView();
+            } else if (uiState.activeTab === 'clients') {
+                if (uiState.selectedClientId) {
+                    const cli = appData.clients.find(c => c.id === uiState.selectedClientId);
+                    titleEl.textContent = cli ? cli.name : 'Scheda Cliente';
+                    subEl.textContent = 'Storico Lavori, Prodotti & Decori';
+                    addLabel.textContent = 'Lavoro';
+                    renderClientDetailView(cli);
+                } else {
+                    titleEl.textContent = 'Clienti & Storico';
+                    subEl.textContent = `${appData.clients.length} clienti in archivio`;
+                    addLabel.textContent = 'Cliente';
+                    renderClientsListView();
+                }
+            } else if (uiState.activeTab === 'inventory') {
+                const lowCount = appData.inventory.filter(i => Number(i.qty) <= Number(i.minQty)).length;
+                titleEl.textContent = 'Magazzino';
+                subEl.textContent = lowCount > 0 ? `${lowCount} prodotti da riordinare` : 'Scorte regolari';
+                addLabel.textContent = 'Prodotto';
+                renderInventoryView();
+            } else if (uiState.activeTab === 'finance') {
+                titleEl.textContent = 'Bilancio & Report';
+                subEl.textContent = 'Incassi, Omaggi e Spese Materiali';
+                addLabel.textContent = 'Spesa';
+                renderFinanceView();
+            } else if (uiState.activeTab === 'vouchers') {
+                titleEl.textContent = 'Buoni Regalo';
+                subEl.textContent = 'Gift Card Rosanna Nails';
+                addLabel.textContent = 'Buono';
+                renderVouchersView();
+            }
+        }
+
+        // =========================================================================
+        // 1. AGENDA APPUNTAMENTI (+ OMAGGIO + APPLE CALENDAR + WHATSAPP)
+        // =========================================================================
+        function renderAppointmentsView() {
+            const main = document.getElementById('main-content');
+            const today = getOffsetDateStr(0);
+
+            let list = [...appData.appointments];
+            if (uiState.appointmentFilterMode === 'date') {
+                list = list.filter(a => a.date === uiState.selectedDate);
+            } else if (uiState.appointmentFilterMode === 'upcoming') {
+                list = list.filter(a => a.date >= today && !a.completed);
+            }
+            list.sort((a, b) => `${a.date}T${a.time}`.localeCompare(`${b.date}T${b.time}`));
+
+            const totalExpected = list.reduce((acc, a) => acc + (a.isFree ? 0 : (Number(a.price) || 0)), 0);
+            const freeCount = list.filter(a => a.isFree || Number(a.price) === 0).length;
+            const lowStockCount = appData.inventory.filter(i => Number(i.qty) <= Number(i.minQty)).length;
+
+            let html = '';
+
+            if (lowStockCount > 0) {
+                html += `
+                <div onclick="jumpToLowInventory()" class="bg-pinkbg-light border border-pinkbg-accent/40 rounded-2xl p-3 flex items-center justify-between shadow-sm active:scale-[0.99] transition cursor-pointer">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+                            <i class="ph-fill ph-warning text-base"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-rose-800">${lowStockCount} ${lowStockCount === 1 ? 'materiale sotto scorta' : 'materiali sotto scorta'}</p>
+                            <p class="text-[11px] text-pinkbg-ink/70">Tocca per aprire il magazzino</p>
+                        </div>
+                    </div>
+                    <i class="ph-bold ph-caret-right text-pinkbg-primary"></i>
+                </div>`;
+            }
+
+            html += `
+            <div class="bg-pinkbg-light border border-pinkbg-soft rounded-3xl p-3.5 shadow-sm space-y-3">
+                <div class="grid grid-cols-3 gap-1.5 bg-pinkbg-main p-1 rounded-2xl">
+                    <button type="button" onclick="setAptFilter('date')" class="py-2 rounded-xl text-xs font-bold transition ${uiState.appointmentFilterMode === 'date' ? 'bg-pinkbg-primary text-white shadow-sm' : 'text-pinkbg-ink/75'}">
+                        Giorno
+                    </button>
+                    <button type="button" onclick="setAptFilter('upcoming')" class="py-2 rounded-xl text-xs font-bold transition ${uiState.appointmentFilterMode === 'upcoming' ? 'bg-pinkbg-primary text-white shadow-sm' : 'text-pinkbg-ink/75'}">
+                        In Arrivo
+                    </button>
+                    <button type="button" onclick="setAptFilter('all')" class="py-2 rounded-xl text-xs font-bold transition ${uiState.appointmentFilterMode === 'all' ? 'bg-pinkbg-primary text-white shadow-sm' : 'text-pinkbg-ink/75'}">
+                        Tutti
+                    </button>
+                </div>
+
+                ${uiState.appointmentFilterMode === 'date' ? `
+                <div class="flex items-center justify-between gap-2">
+                    <button type="button" onclick="shiftSelectedDate(-1)" aria-label="Giorno precedente" class="w-10 h-10 rounded-2xl bg-pinkbg-main border border-pinkbg-soft text-pinkbg-primary flex items-center justify-center active:scale-90">
+                        <i class="ph-bold ph-caret-left"></i>
+                    </button>
+                    <div class="flex-1">
+                        <input type="date" value="${uiState.selectedDate}" onchange="changeSelectedDate(this.value)"
+                            class="w-full h-10 px-3 rounded-2xl bg-pinkbg-main border border-pinkbg-soft text-center font-bold text-sm text-pinkbg-ink focus:outline-none focus:border-pinkbg-primary">
+                    </div>
+                    <button type="button" onclick="shiftSelectedDate(1)" aria-label="Giorno successivo" class="w-10 h-10 rounded-2xl bg-pinkbg-main border border-pinkbg-soft text-pinkbg-primary flex items-center justify-center active:scale-90">
+                        <i class="ph-bold ph-caret-right"></i>
+                    </button>
+                    ${uiState.selectedDate !== today ? `
+                    <button type="button" onclick="resetDateToToday()" class="h-10 px-3 rounded-2xl bg-pinkbg-accent/15 text-pinkbg-primary font-bold text-xs active:scale-95">
+                        Oggi
+                    </button>` : ''}
+                </div>` : ''}
+
+                <div class="flex items-center justify-between pt-1 border-t border-pinkbg-soft/60 text-xs">
+                    <span class="text-pinkbg-ink/75 font-medium">
+                        ${list.length} ${list.length === 1 ? 'seduta' : 'sedute'}${freeCount > 0 ? ` (${freeCount} omaggio)` : ''}
+                    </span>
+                    <span class="font-extrabold text-pinkbg-dark">Incasso previsto: ${formatCurrency(totalExpected)}</span>
+                </div>
+            </div>`;
+
+            if (list.length === 0) {
+                html += `
+                <div class="bg-pinkbg-light border border-pinkbg-soft rounded-3xl p-8 text-center space-y-2.5">
+                    <div class="w-14 h-14 rounded-2xl bg-pinkbg-main text-pinkbg-accent mx-auto flex items-center justify-center">
+                        <i class="ph-fill ph-calendar-plus text-3xl"></i>
+                    </div>
+                    <p class="font-bold text-pinkbg-ink">Nessun appuntamento in vista</p>
+                    <p class="text-xs text-pinkbg-ink/70">Tocca "+ Fissa" in alto a destra per aggiungere una cliente in agenda.</p>
+                </div>`;
+            } else {
+                html += `<div class="space-y-3">`;
+                list.forEach(apt => {
+                    const clientObj = appData.clients.find(c => c.id === apt.clientId);
+                    const hasAllergyNote = clientObj && clientObj.notes && /allerg|hema/i.test(clientObj.notes);
+                    const isFreeApt = Boolean(apt.isFree || Number(apt.price) === 0);
+
+                    html += `
+                    <div class="bg-pinkbg-light border ${apt.completed ? 'border-emerald-300 opacity-90' : 'border-pinkbg-soft'} rounded-3xl p-4 shadow-sm space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="px-2.5 py-1.5 rounded-2xl ${apt.completed ? 'bg-emerald-100 text-emerald-800' : 'bg-pinkbg-main text-pinkbg-primary'} text-center min-w-[60px] shrink-0">
+                                    <div class="text-sm font-extrabold leading-tight">${escapeHtml(apt.time)}</div>
+                                    <div class="text-[10px] font-semibold opacity-80">${formatDateIT(apt.date).slice(0, 6)}</div>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        ${clientObj
+                                            ? `<button type="button" onclick="openClientFromApt('${clientObj.id}')" class="font-extrabold text-base text-pinkbg-ink underline decoration-pinkbg-soft text-left truncate">${escapeHtml(apt.clientName)}</button>`
+                                            : `<span class="font-extrabold text-base text-pinkbg-ink truncate">${escapeHtml(apt.clientName)}</span>`
+                                        }
+                                        ${apt.completed ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Registrato</span>` : ''}
+                                    </div>
+                                    <p class="text-xs font-bold text-pinkbg-primary mt-0.5">${escapeHtml(apt.treatment)}</p>
+                                </div>
+                            </div>
+                            <div class="text-right shrink-0">
+                                ${isFreeApt
+                                    ? `<span class="inline-block px-2.5 py-1 rounded-xl bg-amber-100 text-amber-800 border border-amber-300 font-extrabold text-[11px]">OMAGGIO</span>`
+                                    : `<span class="inline-block px-2.5 py-1 rounded-xl bg-pinkbg-main text-pinkbg-dark font-extrabold text-sm">${formatCurrency(apt.price)}</span>`
+                                }
+                            </div>
+                        </div>
+
+                        ${hasAllergyNote ? `
+                        <div class="px-3 py-2 rounded-2xl bg-rose-100/85 border border-rose-300 text-rose-900 text-xs flex items-start gap-2">
+                            <i class="ph-fill ph-shield-warning text-base text-rose-600 shrink-0 mt-0.5"></i>
+                            <span><strong>Attenzione:</strong> ${escapeHtml(clientObj.notes)}</span>
+                        </div>` : ''}
+
+                        ${apt.notes ? `
+                        <p class="text-xs text-pinkbg-ink/80 bg-pinkbg-main/70 px-3 py-2 rounded-2xl">
+                            <i class="ph-fill ph-note-pencil text-pinkbg-accent mr-1"></i>${escapeHtml(apt.notes)}
+                        </p>` : ''}
+
+                        <!-- Azioni Apple Calendar & WhatsApp -->
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="exportAppointmentToAppleCalendar('${apt.id}')" class="flex-1 py-2 px-2.5 rounded-xl bg-pinkbg-main/90 border border-pinkbg-soft text-pinkbg-dark font-bold text-[11px] flex items-center justify-center gap-1.5 active:scale-95">
+                                <i class="ph-bold ph-calendar-plus text-sm text-pinkbg-primary"></i>
+                                <span>Apple Calendar</span>
+                            </button>
+                            <button type="button" onclick="sendWhatsAppReminder('${apt.id}')" class="flex-1 py-2 px-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold text-[11px] flex items-center justify-center gap-1.5 active:scale-95">
+                                <i class="ph-bold ph-whatsapp-logo text-sm text-emerald-600"></i>
+                                <span>Promemoria WA</span>
+                            </button>
+                        </div>
+
+                        <div class="pt-2 flex items-center justify-between gap-2 border-t border-pinkbg-soft/60">
+                            ${!apt.completed ? `
+                            <button type="button" onclick="openCompleteAppointmentModal('${apt.id}')" class="flex-1 py-2.5 px-3 rounded-2xl bg-gradient-to-r from-pinkbg-primary to-pinkbg-accent text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
+                                <i class="ph-bold ph-check-circle text-base"></i>
+                                <span>Completa & Registra Incasso/Lavoro</span>
+                            </button>` : `
+                            <span class="text-xs font-bold text-emerald-700 flex items-center gap-1">
+                                <i class="ph-fill ph-check-fat"></i> Salvato in storico e bilancio
+                            </span>`}
+
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" onclick="openAppointmentModal('${apt.id}')" aria-label="Modifica" class="w-9 h-9 rounded-xl bg-pinkbg-main text-pinkbg-ink flex items-center justify-center active:scale-90">
+                                    <i class="ph-bold ph-pencil-simple text-base"></i>
+                                </button>
+                                <button type="button" onclick="deleteAppointment('${apt.id}')" aria-label="Elimina" class="w-9 h-9 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center active:scale-90">
+                                    <i class="ph-bold ph-trash text-base"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>`;
+                });
+                html += `</div>`;
+            }
+
+            main.innerHTML = html;
+        }
+
+        function jumpToLowInventory() {
+            uiState.inventoryOnlyLow = true;
+            switchTab('inventory');
+        }
+
+        function setAptFilter(mode) {
+            uiState.appointmentFilterMode = mode;
+            renderAppointmentsView();
+        }
+
+        function resetDateToToday() {
+            uiState.selectedDate = getOffsetDateStr(0);
+            renderAppointmentsView();
+        }
+
+        function shiftSelectedDate(days) {
+            const parts = uiState.selectedDate.split('-').map(Number);
+            const d = new Date(parts[0], parts[1] - 1, parts[2]);
+            d.setDate(d.getDate() + days);
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            uiState.selectedDate = `${yyyy}-${mm}-${dd}`;
+            renderAppointmentsView();
+        }
+
+        function changeSelectedDate(val) {
+            if (val) {
+                uiState.selectedDate = val;
+                renderAppointmentsView();
+            }
+        }
+
+        function openClientFromApt(clientId) {
+            uiState.activeTab = 'clients';
+            uiState.selectedClientId = clientId;
+            renderApp();
+        }
+
+        function toggleFreeSwitch(checkboxEl, priceInputId) {
+            const priceInput = document.getElementById(priceInputId);
+            if (!priceInput) return;
+            if (checkboxEl.checked) {
+                priceInput.dataset.prevPrice = priceInput.value;
+                priceInput.value = '0';
+                priceInput.readOnly = true;
+                priceInput.classList.add('opacity-50');
+            } else {
+                priceInput.readOnly = false;
+                priceInput.classList.remove('opacity-50');
+                priceInput.value = priceInput.dataset.prevPrice && Number(priceInput.dataset.prevPrice) > 0 ? priceInput.dataset.prevPrice : '45';
+            }
+        }
+
+        function openAppointmentModal(aptId = null) {
+            const existing = aptId ? appData.appointments.find(a => a.id === aptId) : null;
+            const dateVal = existing ? existing.date : uiState.selectedDate;
+            const timeVal = existing ? existing.time : '10:00';
+            const durVal = existing && existing.durationMin ? existing.durationMin : 90;
+            const isFree = existing ? Boolean(existing.isFree || Number(existing.price) === 0) : false;
+            const priceVal = existing ? existing.price : 45;
+            const treatments = appData.categories.treatments;
+            const currentTreatment = existing ? existing.treatment : treatments[0];
+
+            const clientOptions = appData.clients
+                .slice()
+                .sort((a, b) => a.name.localeCompare(b.name))
+                .map(c => `<option value="${c.id}" ${existing && existing.clientId === c.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`)
+                .join('');
+
+            const treatmentList = treatments.includes(currentTreatment) ? treatments : [currentTreatment, ...treatments];
+            const treatmentOptions = treatmentList.map(t =>
+                `<option value="${escapeHtml(t)}" ${currentTreatment === t ? 'selected' : ''}>${escapeHtml(t)}</option>`
+            ).join('');
+
+            openModal(existing ? 'Modifica Appuntamento' : 'Nuovo Appuntamento', `
+                <form onsubmit="saveAppointmentForm(event, '${aptId || ''}')" class="space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-pinkbg-ink mb-1">Cliente</label>
+                        <select id="apt-client-select" onchange="toggleNewClientInput(this.value)" class="w-full h-11 px-3 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink font-medium">
+                            ${clientOptions}
+                            <option value="__NEW__" ${(!existing && appData.clients.length === 0) ? 'selected' : ''}>+ Nuova cliente (crea scheda rapida)</option>
+                        </select>
+                    </div>
+
+                    <div id="apt-new-client-box" class="${(!existing && appData.clients.length === 0) ? '' : 'hidden'} bg-pinkbg-main/70 p-3 rounded-2xl border border-pinkbg-soft space-y-2.5">
+                        <div>
+                            <label class="block text-xs font-bold text-pinkbg-ink mb-1">Nome e Cognome Nuova Cliente *</label>
+                            <input type="text" id="apt-new-client-name" placeholder="Es. Sofia Romano" class="w-full h-11 px-3 rounded-xl bg-white border border-pinkbg-soft text-pinkbg-ink">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-pinkbg-ink mb-1">Telefono / WhatsApp</label>
+                            <input type="tel" id="apt-new-client-phone" placeholder="Es. 340 123 4567" class="w-full h-11 px-3 rounded-xl bg-white border border-pinkbg-soft text-pinkbg-ink">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <div class="col-span-1">
+                            <label class="block text-xs font-bold text-pinkbg-ink mb-1">Data *</label>
+                            <input type="date" id="apt-date" required value="${dateVal}" class="w-full h-11 px-2 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink text-xs font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-pinkbg-ink mb-1">Ora *</label>
+                            <input type="time" id="apt-time" required value="${timeVal}" class="w-full h-11 px-2.5 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-pinkbg-ink mb-1">Durata</label>
+                            <select id="apt-duration" class="w-full h-11 px-2 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink text-xs font-bold">
+                                <option value="30" ${durVal == 30 ? 'selected' : ''}>30 min</option>
+                                <option value="60" ${durVal == 60 ? 'selected' : ''}>1 ora</option>
+                                <option value="90" ${durVal == 90 ? 'selected' : ''}>1h 30m</option>
+                                <option value="120" ${durVal == 120 ? 'selected' : ''}>2 ore</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="text-xs font-bold text-pinkbg-ink">Tipo di Lavoro *</label>
+                            <button type="button" onclick="openCategoriesModal('treatments')" class="text-[11px] font-bold text-pinkbg-primary underline">Personalizza</button>
+                        </div>
+                        <select id="apt-treatment" class="w-full h-11 px-3 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink font-medium">
+                            ${treatmentOptions}
+                        </select>
+                    </div>
+
+                    <div class="bg-pinkbg-main/70 border border-pinkbg-soft rounded-2xl p-3 space-y-2.5">
+                        <label class="flex items-center justify-between cursor-pointer">
+                            <div>
+                                <span class="block text-xs font-extrabold text-pinkbg-ink">Servizio Omaggio / In Garanzia (0 €)</span>
+                                <span class="block text-[11px] text-pinkbg-ink/70">Es. riparazione unghia saltata o sollevata</span>
+                            </div>
+                            <input type="checkbox" id="apt-is-free" ${isFree ? 'checked' : ''} onchange="toggleFreeSwitch(this, 'apt-price')" class="w-5 h-5 accent-pinkbg-primary rounded">
+                        </label>
+                        <div>
+                            <label class="block text-xs font-bold text-pinkbg-ink mb-1">Prezzo previsto (€) *</label>
+                            <input type="number" step="0.5" min="0" id="apt-price" required value="${isFree ? 0 : priceVal}" ${isFree ? 'readonly' : ''} class="w-full h-11 px-3 rounded-xl bg-white border border-pinkbg-soft text-pinkbg-ink font-extrabold ${isFree ? 'opacity-50' : ''}">
+                        </div>
+                    </div>
+
+                    ${!existing ? `
+                    <label class="flex items-center gap-2.5 bg-white border border-pinkbg-soft rounded-2xl p-3 cursor-pointer">
+                        <input type="checkbox" id="apt-auto-ics" class="w-5 h-5 accent-pinkbg-primary rounded">
+                        <span class="text-xs font-bold text-pinkbg-ink">Apri subito anche per <strong>Apple Calendar</strong> dopo il salvataggio</span>
+                    </label>` : ''}
+
+                    <div>
+                        <label class="block text-xs font-bold text-pinkbg-ink mb-1">Note / Richieste particolari</label>
+                        <textarea id="apt-notes" rows="2" placeholder="Es. Babyboomer + riparazione pollice..." class="w-full p-3 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink">${existing ? escapeHtml(existing.notes) : ''}</textarea>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-pinkbg-primary text-white font-bold text-sm shadow-md active:scale-[0.98] transition">
+                        ${existing ? 'Salva Modifiche' : 'Salva Appuntamento'}
+                    </button>
+                </form>
+            `);
+        }
+
+        function toggleNewClientInput(val) {
+            const box = document.getElementById('apt-new-client-box');
+            if (!box) return;
+            if (val === '__NEW__') box.classList.remove('hidden');
+            else box.classList.add('hidden');
+        }
+
+        function saveAppointmentForm(e, aptId) {
+            e.preventDefault();
+            const selectVal = document.getElementById('apt-client-select').value;
+            let clientId = selectVal;
+            let clientName = '';
+
+            if (selectVal === '__NEW__') {
+                const newName = document.getElementById('apt-new-client-name').value.trim();
+                const newPhone = document.getElementById('apt-new-client-phone').value.trim();
+                if (!newName) {
+                    showToast('Inserisci il nome della nuova cliente', 'error');
+                    return;
+                }
+                const newClient = {
+                    id: generateId('cli'),
+                    name: newName,
+                    phone: newPhone,
+                    preferredShape: appData.categories.shapes[0] || 'Mandorla Media',
+                    notes: '',
+                    history: []
+                };
+                appData.clients.push(newClient);
+                clientId = newClient.id;
+                clientName = newClient.name;
+            } else {
+                const found = appData.clients.find(c => c.id === clientId);
+                clientName = found ? found.name : 'Cliente';
+            }
+
+            const date = document.getElementById('apt-date').value;
+            const time = document.getElementById('apt-time').value;
+            const durationMin = parseInt(document.getElementById('apt-duration').value, 10) || 90;
+            const treatment = document.getElementById('apt-treatment').value;
+            const isFree = document.getElementById('apt-is-free').checked;
+            const price = isFree ? 0 : (parseFloat(document.getElementById('apt-price').value) || 0);
+            const notes = document.getElementById('apt-notes').value.trim();
+            const autoIcsEl = document.getElementById('apt-auto-ics');
+            const shouldExportIcs = autoIcsEl && autoIcsEl.checked;
+
+            let savedId = aptId;
+
+            if (aptId) {
+                const idx = appData.appointments.findIndex(a => a.id === aptId);
+                if (idx !== -1) {
+                    appData.appointments[idx] = {
+                        ...appData.appointments[idx],
+                        clientId,
+                        clientName,
+                        date,
+                        time,
+                        durationMin,
+                        treatment,
+                        price,
+                        isFree,
+                        notes
+                    };
+                }
+                showToast('Appuntamento aggiornato');
+            } else {
+                savedId = generateId('apt');
+                appData.appointments.push({
+                    id: savedId,
+                    clientId,
+                    clientName,
+                    date,
+                    time,
+                    durationMin,
+                    treatment,
+                    price,
+                    isFree,
+                    notes,
+                    completed: false
+                });
+                uiState.selectedDate = date;
+                showToast('Appuntamento salvato in Agenda');
+            }
+
+            saveData();
+            closeModal();
+            renderApp();
+
+            if (shouldExportIcs && savedId) {
+                setTimeout(() => exportAppointmentToAppleCalendar(savedId), 250);
+            }
+        }
+
+        // Helper datalist prodotti e colori dal magazzino per compilazione veloce
+        function buildInventoryDatalistsHtml() {
+            const builders = appData.inventory
+                .filter(i => /costrutt|gel|acry|base/i.test(i.category) || /costrutt|gel|acry|base|rubber/i.test(i.name))
+                .map(i => `<option value="${escapeHtml(i.name)}"></option>`).join('');
+            const colors = appData.inventory
+                .filter(i => /color|semiperm|smalt/i.test(i.category) || /#|rosa|rosso|nude|bianco|nero/i.test(i.name))
+                .map(i => `<option value="${escapeHtml(i.name)}"></option>`).join('');
+            return `
+                <datalist id="dl-builders">${builders}</datalist>
+                <datalist id="dl-colors">${colors}</datalist>
+            `;
+        }
+
+        // Completamento appuntamento -> Salva nello storico dettagliato + Registra incasso/omaggio
+        function openCompleteAppointmentModal(aptId) {
+            const apt = appData.appointments.find(a => a.id === aptId);
+            if (!apt) return;
+            const cli = appData.clients.find(c => c.id === apt.clientId);
+            const defaultShape = cli && cli.preferredShape ? cli.preferredShape : (appData.categories.shapes[0] || 'Mandorla Media');
+            const isFree = Boolean(apt.isFree || Number(apt.price) === 0);
+
+            const decoOptions = appData.categories.decorations.map(d =>
+                `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`
+            ).join('');
+
+            const shapeList = appData.categories.shapes.includes(defaultShape)
+                ? appData.categories.shapes
+                : [defaultShape, ...appData.categories.shapes];
+            const shapeOptions = shapeList.map(s =>
+                `<option value="${escapeHtml(s)}" ${s === defaultShape ? 'selected' : ''}>${escapeHtml(s)}</option>`
+            ).join('');
+
+            openModal('Completa Lavoro & Incasso', `
+                ${buildInventoryDatalistsHtml()}
+                <form onsubmit="confirmCompleteAppointment(event, '${apt.id}')" class="space-y-3">
+                    <div class="bg-pinkbg-main p-3 rounded-2xl border border-pinkbg-soft">
+                        <p class="text-sm font-extrabold text-pinkbg-ink">${escapeHtml(apt.clientName)}</p>
+                        <p class="text-xs text-pinkbg-primary font-bold mt-0.5">${escapeHtml(apt.treatment)} • ${formatDateIT(apt.date)}</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-pinkbg-ink mb-1">Prodotto Strutturale Usato (Gel / Acrygel / Base) *</label>
+                        <input type="text" list="dl-builders" id="comp-product" required placeholder="Es. Builder Milky Pink / Base Rubber..." class="w-full h-11 px-3 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink text-sm">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-bold text-pinkbg-ink mb-1">Colore Applicato</label>
+                            <input type="text" list="dl-colors" id="comp-color" placeholder="Es. Rosa Antico #24" class="w-full h-11 px-3 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-pinkbg-ink mb-1">Forma Eseguita</label>
+                            <select id="comp-shape" class="w-full h-11 px-2.5 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink text-xs font-bold">
+                                ${shapeOptions}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="text-xs font-bold text-pinkbg-ink">Decori / Nail Art</label>
+                            <button type="button" onclick="openCategoriesModal('decorations')" class="text-[11px] font-bold text-pinkbg-primary underline">Modifica lista</button>
+                        </div>
+                        <select id="comp-deco" class="w-full h-11 px-3 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink text-sm font-medium">
+                            ${decoOptions}
+                        </select>
+                    </div>
+
+                    <div class="bg-pinkbg-main/75 border border-pinkbg-soft rounded-2xl p-3 space-y-2.5">
+                        <label class="flex items-center justify-between cursor-pointer">
+                            <div>
+                                <span class="block text-xs font-extrabold text-pinkbg-ink">Lavoro Omaggio / Riparazione Garanzia</span>
+                                <span class="block text-[11px] text-pinkbg-ink/70">La cliente non paga (incasso 0 €)</span>
+                            </div>
+                            <input type="checkbox" id="comp-is-free" ${isFree ? 'checked' : ''} onchange="toggleFreeSwitch(this, 'comp-price')" class="w-5 h-5 accent-pinkbg-primary rounded">
+                        </label>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-xs font-bold text-pinkbg-ink mb-1">Incasso Effettivo (€)</label>
+                                <input type="number" step="0.5" min="0" id="comp-price" required value="${isFree ? 0 : apt.price}" ${isFree ? 'readonly' : ''} class="w-full h-11 px-3 rounded-xl bg-white border border-pinkbg-soft text-pinkbg-ink font-extrabold ${isFree ? 'opacity-50' : ''}">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-pinkbg-ink mb-1">Metodo Pagamento</label>
+                                <select id="comp-payment" class="w-full h-11 px-2.5 rounded-xl bg-white border border-pinkbg-soft text-pinkbg-ink text-xs font-bold">
+                                    <option value="Contanti">Contanti</option>
+                                    <option value="POS/Carta">POS / Carta</option>
+                                    <option value="Buono Regalo">Buono Regalo</option>
+                                    <option value="Omaggio" ${isFree ? 'selected' : ''}>Omaggio (0 €)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-pinkbg-ink mb-1">Note tecniche (tenuta, unghie riparate, consigli prossimo refill)</label>
+                        <textarea id="comp-notes" rows="2" placeholder="Es. Ottima tenuta, accorciato 2mm..." class="w-full p-3 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink text-sm">${escapeHtml(apt.notes || '')}</textarea>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-pinkbg-primary text-white font-bold text-sm shadow-md active:scale-[0.98] transition flex items-center justify-center gap-2">
+                        <i class="ph-bold ph-check-fat text-base"></i>
+                        <span>Salva Storico e Incasso</span>
+                    </button>
+                </form>
+            `);
+        }
+
+        function confirmCompleteAppointment(e, aptId) {
+            e.preventDefault();
+            const apt = appData.appointments.find(a => a.id === aptId);
+            if (!apt) return;
+
+            const productUsed = document.getElementById('comp-product').value.trim();
+            const colorUsed = document.getElementById('comp-color').value.trim() || 'Naturale / Cover';
+            const shape = document.getElementById('comp-shape').value;
+            const decoration = document.getElementById('comp-deco').value;
+            const isFree = document.getElementById('comp-is-free').checked;
+            const price = isFree ? 0 : (parseFloat(document.getElementById('comp-price').value) || 0);
+            const paymentMethod = isFree ? 'Omaggio' : document.getElementById('comp-payment').value;
+            const notes = document.getElementById('comp-notes').value.trim();
+
+            let client = appData.clients.find(c => c.id === apt.clientId);
+            if (!client) {
+                client = {
+                    id: apt.clientId || generateId('cli'),
+                    name: apt.clientName,
+                    phone: '',
+                    preferredShape: shape,
+                    notes: '',
+                    history: []
+                };
+                appData.clients.push(client);
+            }
+
+            client.history.unshift({
+                id: generateId('hist'),
+                date: apt.date,
+                treatment: apt.treatment,
+                productUsed,
+                colorUsed,
+                decoration,
+                shape,
+                price,
+                isFree: isFree || price === 0,
+                paymentMethod,
+                notes
+            });
+
+            apt.completed = true;
+            apt.price = price;
+            apt.isFree = isFree || price === 0;
+
+            saveData();
+            closeModal();
+            renderApp();
+            showToast(`Lavoro e incasso registrati per ${client.name}!`);
+        }
+
+        function deleteAppointment(aptId) {
+            askConfirm('Elimina Appuntamento', 'Vuoi rimuovere questo appuntamento dall’agenda?', () => {
+                appData.appointments = appData.appointments.filter(a => a.id !== aptId);
+                saveData();
+                renderApp();
+                showToast('Appuntamento rimosso');
+            });
+        }
+
+        // =========================================================================
+        // 2. CLIENTI & STORICO DETTAGLIATO (TIPO, PRODOTTO, COLORE, DECORI, OMAGGIO)
+        // =========================================================================
+        function renderClientsListView() {
+            const main = document.getElementById('main-content');
+            const q = uiState.clientSearch.trim().toLowerCase();
+
+            const filtered = appData.clients
+                .filter(c => !q || c.name.toLowerCase().includes(q) || (c.phone && c.phone.toLowerCase().includes(q)) || (c.notes && c.notes.toLowerCase().includes(q)))
+                .sort((a, b) => a.name.localeCompare(b.name));
+
+            let html = `
+            <div class="relative">
+                <i class="ph-bold ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-pinkbg-primary text-lg"></i>
+                <input type="search" id="client-search-input" value="${escapeHtml(uiState.clientSearch)}" oninput="handleClientSearch(this.value)"
+                    placeholder="Cerca cliente per nome, telefono o allergia..."
+                    class="w-full h-12 pl-11 pr-4 rounded-2xl bg-pinkbg-light border border-pinkbg-soft text-pinkbg-ink placeholder-pinkbg-ink/45 font-medium shadow-sm focus:outline-none focus:border-pinkbg-primary">
+            </div>`;
+
+            if (filtered.length === 0) {
+                html += `
+                <div class="bg-pinkbg-light border border-pinkbg-soft rounded-3xl p-8 text-center space-y-2">
+                    <i class="ph-fill ph-user-plus text-4xl text-pinkbg-accent"></i>
+                    <p class="font-bold text-pinkbg-ink">Nessuna cliente trovata</p>
+                    <p class="text-xs text-pinkbg-ink/70">Tocca "+ Cliente" in alto per creare una nuova scheda.</p>
+                </div>`;
+            } else {
+                html += `<div class="space-y-3">`;
+                filtered.forEach(c => {
+                    const worksCount = Array.isArray(c.history) ? c.history.length : 0;
+                    const lastWork = worksCount > 0
+                        ? [...c.history].sort((a, b) => b.date.localeCompare(a.date))[0]
+                        : null;
+                    const daysElapsed = lastWork ? daysSince(lastWork.date) : null;
+                    const needsRefillAlert = daysElapsed !== null && daysElapsed >= 28;
+                    const initials = c.name.split(' ').filter(Boolean).map(p => p[0]).slice(0, 2).join('').toUpperCase();
+
+                    html += `
+                    <div onclick="openClientDetail('${c.id}')" class="bg-pinkbg-light border border-pinkbg-soft rounded-3xl p-4 shadow-sm active:scale-[0.99] transition cursor-pointer space-y-2">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-pinkbg-soft to-pinkbg-accent text-white font-extrabold text-sm flex items-center justify-center shrink-0 shadow-sm">
+                                    ${escapeHtml(initials || 'RN')}
+                                </div>
+                                <div class="min-w-0">
+                                    <h3 class="font-extrabold text-base text-pinkbg-ink truncate">${escapeHtml(c.name)}</h3>
+                                    <div class="flex items-center gap-1.5 text-xs text-pinkbg-ink/75 mt-0.5 flex-wrap">
+                                        <span class="px-2 py-0.5 rounded-full bg-pinkbg-main text-pinkbg-dark font-bold text-[10px]">${escapeHtml(c.preferredShape || 'Mandorla')}</span>
+                                        ${needsRefillAlert ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px]">Refill (${daysElapsed}gg fa)</span>` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <div class="text-right">
+                                    <span class="block text-xs font-extrabold text-pinkbg-primary">${worksCount} ${worksCount === 1 ? 'lavoro' : 'lavori'}</span>
+                                    <span class="block text-[10px] text-pinkbg-ink/60">${lastWork ? formatDateIT(lastWork.date) : 'Nuova'}</span>
+                                </div>
+                                <i class="ph-bold ph-caret-right text-pinkbg-primary"></i>
+                            </div>
+                        </div>
+                        ${lastWork ? `
+                        <div class="text-[11px] text-pinkbg-ink/75 bg-pinkbg-main/55 px-3 py-1.5 rounded-xl truncate">
+                            Ultimo: <strong>${escapeHtml(lastWork.treatment)}</strong> • ${escapeHtml(lastWork.colorUsed || lastWork.productUsed || '-')}
+                        </div>` : ''}
+                    </div>`;
+                });
+                html += `</div>`;
+            }
+
+            main.innerHTML = html;
+        }
+
+        function handleClientSearch(val) {
+            uiState.clientSearch = val;
+            renderClientsListView();
+            const input = document.getElementById('client-search-input');
+            if (input) {
+                input.focus();
+                input.setSelectionRange(val.length, val.length);
+            }
+        }
+
+        function openClientDetail(clientId) {
+            uiState.selectedClientId = clientId;
+            renderApp();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function backToClientsList() {
+            uiState.selectedClientId = null;
+            renderApp();
+        }
+
+        function renderClientDetailView(client) {
+            const main = document.getElementById('main-content');
+            if (!client) {
+                backToClientsList();
+                return;
+            }
+
+            const sortedHistory = [...(client.history || [])].sort((a, b) => b.date.localeCompare(a.date));
+            const totalSpent = sortedHistory.reduce((s, h) => s + (h.isFree ? 0 : (Number(h.price) || 0)), 0);
+            const freeWorks = sortedHistory.filter(h => h.isFree || Number(h.price) === 0).length;
+
+            let html = `
+            <div class="flex items-center justify-between">
+                <button type="button" onclick="backToClientsList()" class="py-2 px-3 rounded-2xl bg-pinkbg-light border border-pinkbg-soft text-pinkbg-primary font-bold text-xs flex items-center gap-1.5 active:scale-95">
+                    <i class="ph-bold ph-arrow-left"></i> Elenco Clienti
+                </button>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="openClientModal('${client.id}')" class="py-2 px-3 rounded-2xl bg-pinkbg-light border border-pinkbg-soft text-pinkbg-ink font-bold text-xs flex items-center gap-1 active:scale-95">
+                        <i class="ph-bold ph-pencil-simple"></i> Scheda
+                    </button>
+                    <button type="button" onclick="deleteClient('${client.id}')" class="w-9 h-9 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center active:scale-95">
+                        <i class="ph-bold ph-trash"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-pinkbg-light border border-pinkbg-soft rounded-3xl p-4 shadow-sm space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-pinkbg-ink">${escapeHtml(client.name)}</h2>
+                        ${client.phone ? `
+                        <a href="tel:${escapeHtml(client.phone.replace(/\s+/g, ''))}" class="inline-flex items-center gap-1.5 text-xs font-bold text-pinkbg-primary mt-1 bg-pinkbg-main px-3 py-1.5 rounded-xl">
+                            <i class="ph-fill ph-phone-call"></i> ${escapeHtml(client.phone)}
+                        </a>` : `<p class="text-xs text-pinkbg-ink/50 mt-1">Nessun telefono salvato</p>`}
+                    </div>
+                    <span class="px-3 py-1 rounded-2xl bg-pinkbg-main border border-pinkbg-soft text-pinkbg-dark font-bold text-xs">
+                        ${escapeHtml(client.preferredShape || 'Mandorla')}
+                    </span>
+                </div>
+
+                <div class="bg-pinkbg-main/80 border border-pinkbg-soft/80 rounded-2xl p-3">
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-pinkbg-dark/80 mb-0.5">Note Tecniche, Cuticole & Allergie</p>
+                    <p class="text-xs text-pinkbg-ink leading-relaxed">${client.notes ? escapeHtml(client.notes) : 'Nessuna nota registrata.'}</p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="bg-pinkbg-main rounded-2xl p-2.5 text-center">
+                        <span class="block text-[10px] text-pinkbg-ink/70 font-semibold">Lavori totali</span>
+                        <span class="text-sm font-extrabold text-pinkbg-primary">${sortedHistory.length}</span>
+                    </div>
+                    <div class="bg-pinkbg-main rounded-2xl p-2.5 text-center">
+                        <span class="block text-[10px] text-pinkbg-ink/70 font-semibold">Omaggi</span>
+                        <span class="text-sm font-extrabold text-amber-700">${freeWorks}</span>
+                    </div>
+                    <div class="bg-pinkbg-main rounded-2xl p-2.5 text-center">
+                        <span class="block text-[10px] text-pinkbg-ink/70 font-semibold">Tot. Incassato</span>
+                        <span class="text-sm font-extrabold text-pinkbg-dark">${formatCurrency(totalSpent)}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+                <h3 class="text-xs font-extrabold text-pinkbg-ink uppercase tracking-wide">Storico Lavori Eseguiti</h3>
+                <button type="button" onclick="openWorkHistoryModal('${client.id}')" class="py-1.5 px-3 rounded-xl bg-pinkbg-primary text-white font-bold text-xs flex items-center gap-1 shadow-sm active:scale-95">
+                    <i class="ph-bold ph-plus"></i> Registra Lavoro
+                </button>
+            </div>`;
+
+            if (sortedHistory.length === 0) {
+                html += `
+                <div class="bg-pinkbg-light border border-pinkbg-soft rounded-3xl p-6 text-center space-y-2">
+                    <i class="ph-fill ph-sparkle text-3xl text-pinkbg-accent"></i>
+                    <p class="text-sm font-bold text-pinkbg-ink">Nessun lavoro nello storico</p>
+                    <p class="text-xs text-pinkbg-ink/70">Registra ogni trattamento con prodotto, colore, decoro e incasso.</p>
+                </div>`;
+            } else {
+                html += `<div class="space-y-3">`;
+                sortedHistory.forEach(h => {
+                    const isFreeWork = Boolean(h.isFree || Number(h.price) === 0);
+                    html += `
+                    <div class="bg-pinkbg-light border border-pinkbg-soft rounded-3xl p-4 shadow-sm space-y-2.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="text-[11px] font-bold text-pinkbg-dark bg-pinkbg-main px-2.5 py-0.5 rounded-full">${formatDateIT(h.date)}</span>
+                                    ${h.paymentMethod ? `<span class="text-[10px] font-semibold text-pinkbg-ink/65 bg-white px-2 py-0.5 rounded-full border border-pinkbg-soft">${escapeHtml(h.paymentMethod)}</span>` : ''}
+                                </div>
+                                <h4 class="font-extrabold text-base text-pinkbg-ink mt-1.5">${escapeHtml(h.treatment)}</h4>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                ${isFreeWork
+                                    ? `<span class="px-2.5 py-1 rounded-xl bg-amber-100 text-amber-800 font-extrabold text-xs">OMAGGIO</span>`
+                                    : `<span class="px-2.5 py-1 rounded-xl bg-pinkbg-main font-extrabold text-sm text-pinkbg-primary">${formatCurrency(h.price)}</span>`
+                                }
+                                <button type="button" onclick="openWorkHistoryModal('${client.id}', '${h.id}')" class="w-8 h-8 rounded-xl bg-pinkbg-main text-pinkbg-ink flex items-center justify-center active:scale-90">
+                                    <i class="ph-bold ph-pencil-simple text-sm"></i>
+                                </button>
+                                <button type="button" onclick="deleteWorkHistory('${client.id}', '${h.id}')" class="w-8 h-8 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center active:scale-90">
+                                    <i class="ph-bold ph-trash text-sm"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 text-xs bg-pinkbg-main/60 p-3 rounded-2xl">
+                            <div>
+                                <span class="block text-[10px] font-bold uppercase text-pinkbg-dark/75">Prodotto Struttura</span>
+                                <span class="font-semibold text-pinkbg-ink">${escapeHtml(h.productUsed || '-')}</span>
+                            </div>
+                            <div>
+                                <span class="block text-[10px] font-bold uppercase text-pinkbg-dark/75">Colore</span>
+                                <span class="font-semibold text-pinkbg-ink">${escapeHtml(h.colorUsed || '-')}</span>
+                            </div>
+                            <div>
+                                <span class="block text-[10px] font-bold uppercase text-pinkbg-dark/75">Decori / Nail Art</span>
+                                <span class="font-semibold text-pinkbg-ink">${escapeHtml(h.decoration || 'Nessuno')}</span>
+                            </div>
+                            <div>
+                                <span class="block text-[10px] font-bold uppercase text-pinkbg-dark/75">Forma</span>
+                                <span class="font-semibold text-pinkbg-ink">${escapeHtml(h.shape || '-')}</span>
+                            </div>
+                        </div>
+
+                        ${h.notes ? `
+                        <p class="text-xs text-pinkbg-ink/80 bg-white/80 border border-pinkbg-soft/60 px-3 py-2 rounded-xl">
+                            <strong class="text-pinkbg-dark">Note:</strong> ${escapeHtml(h.notes)}
+                        </p>` : ''}
+                    </div>`;
+                });
+                html += `</div>`;
+            }
+
+            main.innerHTML = html;
+        }
+
+        function openClientModal(clientId = null) {
+            const existing = clientId ? appData.clients.find(c => c.id === clientId) : null;
+            const shapes = appData.categories.shapes;
+            const currentShape = existing ? existing.preferredShape : shapes[0];
+            const shapeList = shapes.includes(currentShape) ? shapes : [currentShape, ...shapes];
+            const shapeOptions = shapeList.map(s =>
+                `<option value="${escapeHtml(s)}" ${currentShape === s ? 'selected' : ''}>${escapeHtml(s)}</option>`
+            ).join('');
+
+            openModal(existing ? 'Modifica Scheda Cliente' : 'Nuova Cliente', `
+                <form onsubmit="saveClientForm(event, '${clientId || ''}')" class="space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-pinkbg-ink mb-1">Nome e Cognome *</label>
+                        <input type="text" id="cli-name" required value="${existing ? escapeHtml(existing.name) : ''}" placeholder="Es. Alessia Moretti" class="w-full h-11 px-3 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink font-medium">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-pinkbg-ink mb-1">Telefono / WhatsApp</label>
+                        <input type="tel" id="cli-phone" value="${existing ? escapeHtml(existing.phone) : ''}" placeholder="Es. 349 112 3344" class="w-full h-11 px-3 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink font-medium">
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="text-xs font-bold text-pinkbg-ink">Forma Unghia Preferita</label>
+                            <button type="button" onclick="openCategoriesModal('shapes')" class="text-[11px] font-bold text-pinkbg-primary underline">Personalizza</button>
+                        </div>
+                        <select id="cli-shape" class="w-full h-11 px-3 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink font-medium">
+                            ${shapeOptions}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-pinkbg-ink mb-1">Note Tecniche, Allergie (es. HEMA-Free), Cuticole</label>
+                        <textarea id="cli-notes" rows="3" placeholder="Annota allergie, tipo di letto ungueale, onicofagia..." class="w-full p-3 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink">${existing ? escapeHtml(existing.notes) : ''}</textarea>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-pinkbg-primary text-white font-bold text-sm shadow-md active:scale-[0.98] transition">
+                        ${existing ? 'Aggiorna Scheda' : 'Salva Nuova Cliente'}
+                    </button>
+                </form>
+            `);
+        }
+
+        function saveClientForm(e, clientId) {
+            e.preventDefault();
+            const name = document.getElementById('cli-name').value.trim();
+            const phone = document.getElementById('cli-phone').value.trim();
+            const preferredShape = document.getElementById('cli-shape').value;
+            const notes = document.getElementById('cli-notes').value.trim();
+            if (!name) return;
+
+            if (clientId) {
+                const cli = appData.clients.find(c => c.id === clientId);
+                if (cli) {
+                    cli.name = name;
+                    cli.phone = phone;
+                    cli.preferredShape = preferredShape;
+                    cli.notes = notes;
+                    appData.appointments.forEach(a => {
+                        if (a.clientId === clientId) a.clientName = name;
+                    });
+                }
+                showToast('Scheda cliente aggiornata');
+            } else {
+                const newCli = {
+                    id: generateId('cli'),
+                    name,
+                    phone,
+                    preferredShape,
+                    notes,
+                    history: []
+                };
+                appData.clients.push(newCli);
+                uiState.selectedClientId = newCli.id;
+                showToast('Nuova cliente creata');
+            }
+
+            saveData();
+            closeModal();
+            renderApp();
+        }
+
+        function deleteClient(clientId) {
+            const cli = appData.clients.find(c => c.id === clientId);
+            if (!cli) return;
+            askConfirm('Elimina Cliente', `Vuoi eliminare la scheda e lo storico lavori di ${cli.name}?`, () => {
+                appData.clients = appData.clients.filter(c => c.id !== clientId);
+                uiState.selectedClientId = null;
+                saveData();
+                renderApp();
+                showToast('Scheda cliente eliminata');
+            });
+        }
+
+        function openWorkHistoryModal(clientId, histId = null) {
+            const cli = appData.clients.find(c => c.id === clientId);
+            if (!cli) return;
+            const existing = histId ? (cli.history || []).find(h => h.id === histId) : null;
+            const isFree = existing ? Boolean(existing.isFree || Number(existing.price) === 0) : false;
+
+            const treatments = appData.categories.treatments;
+            const curTreat = existing ? existing.treatment : treatments[0];
+            const treatList = treatments.includes(curTreat) ? treatments : [curTreat, ...treatments];
+            const treatOptions = treatList.map(t => `<option value="${escapeHtml(t)}" ${t === curTreat ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('');
+
+            const decos = appData.categories.decorations;
+            const curDeco = existing && existing.decoration ? existing.decoration : decos[0];
+            const decoList = decos.includes(curDeco) ? decos : [curDeco, ...decos];
+            const decoOptions = decoList.map(d => `<option value="${escapeHtml(d)}" ${d === curDeco ? 'selected' : ''}>${escapeHtml(d)}</option>`).join('');
+
+            const shapes = appData.categories.shapes;
+            const curShape = existing && existing.shape ? existing.shape : (cli.preferredShape || shapes[0]);
+            const shapeList = shapes.includes(curShape) ? shapes : [curShape, ...shapes];
+            const shapeOptions = shapeList.map(s => `<option value="${escapeHtml(s)}" ${s === curShape ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('');
+
+            const curPay = existing && existing.paymentMethod ? existing.paymentMethod : 'Contanti';
+
+            openModal(existing ? 'Modifica Lavoro & Incasso' : `Nuovo Lavoro • ${cli.name}`, `
+                ${buildInventoryDatalistsHtml()}
+                <form onsubmit="saveWorkHistoryForm(event, '${clientId}', '${histId || ''}')" class="space-y-3">
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-bold text-pinkbg-ink mb-1">Data Lavoro *</label>
+                            <input type="date" id="hist-date" required value="${existing ? existing.date : getOffsetDateStr(0)}" class="w-full h-11 px-3 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink text-xs font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-pinkbg-ink mb-1">Forma Unghia</label>
+                            <select id="hist-shape" class="w-full h-11 px-2.5 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink text-xs font-bold">
+                                ${shapeOptions}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="text-xs font-bold text-pinkbg-ink">Tipo di Lavoro (Refill, Ricostruzione...) *</label>
+                            <button type="button" onclick="openCategoriesModal('treatments')" class="text-[11px] font-bold text-pinkbg-primary underline">Personalizza</button>
+                        </div>
+                        <select id="hist-treatment" class="w-full h-11 px-3 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink text-sm font-medium">
+                            ${treatOptions}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-pinkbg-ink mb-1">Prodotto Strutturale Usato (Gel / Acrygel / Base) *</label>
+                        <input type="text" list="dl-builders" id="hist-product" required value="${existing ? escapeHtml(existing.productUsed || '') : ''}" placeholder="Es. Costruttore Milky Pink / Acrygel Cipria" class="w-full h-11 px-3 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink text-sm">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-pinkbg-ink mb-1">Colore Applicato *</label>
+                        <input type="text" list="dl-colors" id="hist-color" required value="${existing ? escapeHtml(existing.colorUsed || '') : ''}" placeholder="Es. Rosa Antico #24 / Rosso Bordeaux #48" class="w-full h-11 px-3 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink text-sm">
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="text-xs font-bold text-pinkbg-ink">Decori / Nail Art</label>
+                            <button type="button" onclick="openCategoriesModal('decorations')" class="text-[11px] font-bold text-pinkbg-primary underline">Personalizza</button>
+                        </div>
+                        <select id="hist-deco" class="w-full h-11 px-3 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink text-sm font-medium">
+                            ${decoOptions}
+                        </select>
+                    </div>
+
+                    <div class="bg-pinkbg-main/75 border border-pinkbg-soft rounded-2xl p-3 space-y-2.5">
+                        <label class="flex items-center justify-between cursor-pointer">
+                            <div>
+                                <span class="block text-xs font-extrabold text-pinkbg-ink">Voce Omaggio / Riparazione Gratuita</span>
+                                <span class="block text-[11px] text-pinkbg-ink/70">Es. sistemazione unghia saltata o sollevata</span>
+                            </div>
+                            <input type="checkbox" id="hist-is-free" ${isFree ? 'checked' : ''} onchange="toggleFreeSwitch(this, 'hist-price')" class="w-5 h-5 accent-pinkbg-primary rounded">
+                        </label>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-xs font-bold text-pinkbg-ink mb-1">Incasso (€) *</label>
+                                <input type="number" step="0.5" min="0" id="hist-price" required value="${isFree ? 0 : (existing ? existing.price : 45)}" ${isFree ? 'readonly' : ''} class="w-full h-11 px-3 rounded-xl bg-white border border-pinkbg-soft text-pinkbg-ink font-extrabold ${isFree ? 'opacity-50' : ''}">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-pinkbg-ink mb-1">Pagamento</label>
+                                <select id="hist-payment" class="w-full h-11 px-2.5 rounded-xl bg-white border border-pinkbg-soft text-pinkbg-ink text-xs font-bold">
+                                    <option value="Contanti" ${curPay === 'Contanti' ? 'selected' : ''}>Contanti</option>
+                                    <option value="POS/Carta" ${curPay === 'POS/Carta' ? 'selected' : ''}>POS / Carta</option>
+                                    <option value="Buono Regalo" ${curPay === 'Buono Regalo' ? 'selected' : ''}>Buono Regalo</option>
+                                    <option value="Omaggio" ${isFree || curPay === 'Omaggio' ? 'selected' : ''}>Omaggio (0 €)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-pinkbg-ink mb-1">Note Tecniche</label>
+                        <textarea id="hist-notes" rows="2" placeholder="Tenuta precedente, eventuali sollevamenti, punte usate..." class="w-full p-3 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink text-sm">${existing ? escapeHtml(existing.notes || '') : ''}</textarea>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-pinkbg-primary text-white font-bold text-sm shadow-md active:scale-[0.98] transition">
+                        ${existing ? 'Aggiorna Lavoro' : 'Salva Lavoro e Incasso'}
+                    </button>
+                </form>
+            `);
+        }
+
+        function saveWorkHistoryForm(e, clientId, histId) {
+            e.preventDefault();
+            const cli = appData.clients.find(c => c.id === clientId);
+            if (!cli) return;
+
+            const isFree = document.getElementById('hist-is-free').checked;
+            const price = isFree ? 0 : (parseFloat(document.getElementById('hist-price').value) || 0);
+            const paymentMethod = isFree || price === 0 ? 'Omaggio' : document.getElementById('hist-payment').value;
+
+            const record = {
+                id: histId || generateId('hist'),
+                date: document.getElementById('hist-date').value,
+                treatment: document.getElementById('hist-treatment').value,
+                productUsed: document.getElementById('hist-product').value.trim(),
+                colorUsed: document.getElementById('hist-color').value.trim(),
+                decoration: document.getElementById('hist-deco').value,
+                shape: document.getElementById('hist-shape').value,
+                price,
+                isFree: isFree || price === 0,
+                paymentMethod,
+                notes: document.getElementById('hist-notes').value.trim()
+            };
+
+            if (!Array.isArray(cli.history)) cli.history = [];
+
+            if (histId) {
+                const idx = cli.history.findIndex(h => h.id === histId);
+                if (idx !== -1) cli.history[idx] = record;
+                showToast('Lavoro aggiornato');
+            } else {
+                cli.history.unshift(record);
+                showToast('Lavoro registrato in storico e bilancio');
+            }
+
+            saveData();
+            closeModal();
+            renderApp();
+        }
+
+        function deleteWorkHistory(clientId, histId) {
+            askConfirm('Elimina Lavoro', 'Vuoi rimuovere questo lavoro dallo storico e dal conteggio incassi?', () => {
+                const cli = appData.clients.find(c => c.id === clientId);
+                if (cli && Array.isArray(cli.history)) {
+                    cli.history = cli.history.filter(h => h.id !== histId);
+                    saveData();
+                    renderApp();
+                    showToast('Lavoro rimosso');
+                }
+            });
+        }
+
+        // =========================================================================
+        // 3. MAGAZZINO CON CATEGORIE PERSONALIZZABILI
+        // =========================================================================
+        function renderInventoryView() {
+            const main = document.getElementById('main-content');
+            const cats = appData.categories.inventory;
+            const lowStockTotal = appData.inventory.filter(i => Number(i.qty) <= Number(i.minQty)).length;
+
+            if (uiState.inventoryCatIndex >= cats.length) {
+                uiState.inventoryCatIndex = -1;
+            }
+            const selectedCatName = uiState.inventoryCatIndex >= 0 ? cats[uiState.inventoryCatIndex] : null;
+
+            let items = [...appData.inventory];
+            if (selectedCatName) {
+                items = items.filter(i => i.category === selectedCatName);
+            }
+            if (uiState.inventoryOnlyLow) {
+                items = items.filter(i => Number(i.qty) <= Number(i.minQty));
+            }
+            items.sort((a, b) => {
+                const aLow = Number(a.qty) <= Number(a.minQty) ? 0 : 1;
+                const bLow = Number(b.qty) <= Number(b.minQty) ? 0 : 1;
+                if (aLow !== bLow) return aLow - bLow;
+                return a.name.localeCompare(b.name);
+            });
+
+            let catPills = `<button type="button" onclick="setInventoryCatIndex(-1)" class="shrink-0 px-3.5 py-2 rounded-2xl text-xs font-bold border transition ${uiState.inventoryCatIndex === -1 ? 'bg-pinkbg-primary text-white border-pinkbg-primary shadow-sm' : 'bg-pinkbg-light text-pinkbg-ink/80 border-pinkbg-soft'}">Tutti</button>`;
+            cats.forEach((cat, idx) => {
+                const active = uiState.inventoryCatIndex === idx;
+                catPills += `<button type="button" onclick="setInventoryCatIndex(${idx})" class="shrink-0 px-3.5 py-2 rounded-2xl text-xs font-bold border transition ${active ? 'bg-pinkbg-primary text-white border-pinkbg-primary shadow-sm' : 'bg-pinkbg-light text-pinkbg-ink/80 border-pinkbg-soft'}">${escapeHtml(cat)}</button>`;
+            });
+            catPills += `<button type="button" onclick="openCategoriesModal('inventory')" class="shrink-0 px-3 py-2 rounded-2xl text-xs font-bold bg-pinkbg-main text-pinkbg-primary border border-pinkbg-soft flex items-center gap-1"><i class="ph-bold ph-pencil-simple"></i> Categorie</button>`;
+
+            let html = `
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                ${catPills}
+            </div>
+
+            <div class="flex items-center justify-between bg-pinkbg-light border border-pinkbg-soft rounded-2xl px-3.5 py-2.5">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full ${lowStockTotal > 0 ? 'bg-rose-600 animate-pulse' : 'bg-emerald-500'}"></span>
+                    <span class="text-xs font-bold text-pinkbg-ink">
+                        ${lowStockTotal > 0 ? `${lowStockTotal} articoli da riordinare` : 'Scorte tutte regolari'}
+                    </span>
+                </div>
+                <button type="button" onclick="toggleInventoryLowFilter()" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${uiState.inventoryOnlyLow ? 'bg-rose-600 text-white' : 'bg-pinkbg-main text-pinkbg-primary'}">
+                    ${uiState.inventoryOnlyLow ? 'Mostra tutti' : 'Solo sotto scorta'}
+                </button>
+            </div>`;
+
+            if (items.length === 0) {
+                html += `
+                <div class="bg-pinkbg-light border border-pinkbg-soft rounded-3xl p-8 text-center space-y-2">
+                    <i class="ph-fill ph-package text-4xl text-pinkbg-accent"></i>
+                    <p class="font-bold text-pinkbg-ink">Nessun prodotto in elenco</p>
+                    <p class="text-xs text-pinkbg-ink/70">Aggiungi un nuovo prodotto o modifica il filtro attivo.</p>
+                </div>`;
+            } else {
+                html += `<div class="space-y-3">`;
+                items.forEach(item => {
+                    const isLow = Number(item.qty) <= Number(item.minQty);
+                    html += `
+                    <div class="bg-pinkbg-light border-2 ${isLow ? 'border-rose-400' : 'border-pinkbg-soft'} rounded-3xl p-4 shadow-sm space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5 flex-wrap mb-1">
+                                    <span class="px-2.5 py-0.5 rounded-full bg-pinkbg-main text-pinkbg-dark text-[10px] font-bold">${escapeHtml(item.category)}</span>
+                                    ${isLow ? `<span class="px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold uppercase">Da riordinare</span>` : ''}
+                                </div>
+                                <h3 class="font-extrabold text-base text-pinkbg-ink leading-snug">${escapeHtml(item.name)}</h3>
+                                <p class="text-xs text-pinkbg-ink/65 font-medium mt-0.5">
+                                    ${item.brand ? `Linea: ${escapeHtml(item.brand)}` : ''}
+                                    ${item.unitCost ? ` • Costo: ${formatCurrency(item.unitCost)}` : ''}
+                                </p>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button type="button" onclick="openInventoryModal('${item.id}')" class="w-8 h-8 rounded-xl bg-pinkbg-main text-pinkbg-ink flex items-center justify-center active:scale-90">
+                                    <i class="ph-bold ph-pencil-simple text-sm"></i>
+                                </button>
+                                <button type="button" onclick="deleteInventoryItem('${item.id}')" class="w-8 h-8 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center active:scale-90">
+                                    <i class="ph-bold ph-trash text-sm"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-2 border-t border-pinkbg-soft/60">
+                            <div class="space-y-1">
+                                <div class="text-xs text-pinkbg-ink/75">
+                                    Minimo: <strong class="text-pinkbg-ink">${item.minQty} ${escapeHtml(item.unit || 'pz')}</strong>
+                                </div>
+                                <button type="button" onclick="openRestockExpenseModal('${item.id}')" class="text-[11px] font-bold text-pinkbg-primary underline flex items-center gap-1">
+                                    <i class="ph-bold ph-shopping-bag-open"></i> Registra rifornimento
+                                </button>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="adjustStock('${item.id}', -1)" class="w-10 h-10 rounded-2xl bg-pinkbg-main border border-pinkbg-soft text-pinkbg-primary font-bold text-lg flex items-center justify-center active:scale-90">
+                                    <i class="ph-bold ph-minus"></i>
+                                </button>
+                                <div class="min-w-[58px] text-center">
+                                    <span class="text-lg font-extrabold ${isLow ? 'text-rose-700' : 'text-pinkbg-ink'}">${item.qty}</span>
+                                    <span class="block text-[10px] font-semibold text-pinkbg-ink/60 -mt-1">${escapeHtml(item.unit || 'pz')}</span>
+                                </div>
+                                <button type="button" onclick="adjustStock('${item.id}', 1)" class="w-10 h-10 rounded-2xl bg-pinkbg-primary text-white font-bold text-lg flex items-center justify-center shadow-sm active:scale-90">
+                                    <i class="ph-bold ph-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>`;
+                });
+                html += `</div>`;
+            }
+
+            main.innerHTML = html;
+        }
+
+        function setInventoryCatIndex(idx) {
+            uiState.inventoryCatIndex = idx;
+            renderInventoryView();
+        }
+
+        function toggleInventoryLowFilter() {
+            uiState.inventoryOnlyLow = !uiState.inventoryOnlyLow;
+            renderInventoryView();
+        }
+
+        function adjustStock(itemId, delta) {
+            const item = appData.inventory.find(i => i.id === itemId);
+            if (!item) return;
+            item.qty = Math.max(0, Number(item.qty) + delta);
+            saveData();
+            renderApp();
+        }
+
+        function openInventoryModal(itemId = null) {
+            const existing = itemId ? appData.inventory.find(i => i.id === itemId) : null;
+            const cats = appData.categories.inventory;
+            const defaultCat = uiState.inventoryCatIndex >= 0 ? cats[uiState.inventoryCatIndex] : cats[0];
+            const currentCat = existing ? existing.category : defaultCat;
+            const catList = cats.includes(currentCat) ? cats : [currentCat, ...cats];
+
+            const catOptions = catList.map(c =>
+                `<option value="${escapeHtml(c)}" ${currentCat === c ? 'selected' : ''}>${escapeHtml(c)}</option>`
+            ).join('');
+
+            openModal(existing ? 'Modifica Prodotto' : 'Nuovo Prodotto Magazzino', `
+                <form onsubmit="saveInventoryForm(event, '${itemId || ''}')" class="space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-pinkbg-ink mb-1">Nome Prodotto / Codice Colore *</label>
+                        <input type="text" id="inv-name" required value="${existing ? escapeHtml(existing.name) : ''}" placeholder="Es. Costruttore Milky Rose 50ml" class="w-full h-11 px-3 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink font-medium">
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="text-xs font-bold text-pinkbg-ink">Categoria *</label>
+                            <button type="button" onclick="openCategoriesModal('inventory')" class="text-[11px] font-bold text-pinkbg-primary underline">Personalizza</button>
+                        </div>
+                        <select id="inv-category" class="w-full h-11 px-3 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink text-sm font-medium">
+                            ${catOptions}
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-pinkbg-ink mb-1">Linea / Fornitore</label>
+                            <input type="text" id="inv-brand" value="${existing ? escapeHtml(existing.brand || '') : ''}" placeholder="Es. Linea Salon Pro" class="w-full h-11 px-3 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-pinkbg-ink mb-1">Costo Unitario (€)</label>
+                            <input type="number" step="0.1" min="0" id="inv-cost" value="${existing && existing.unitCost ? existing.unitCost : ''}" placeholder="Es. 12.50" class="w-full h-11 px-3 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink font-bold">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-bold text-pinkbg-ink mb-1">Quantità *</label>
+                            <input type="number" min="0" id="inv-qty" required value="${existing ? existing.qty : 2}" class="w-full h-11 px-3 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-pinkbg-ink mb-1">Soglia Min. *</label>
+                            <input type="number" min="0" id="inv-min" required value="${existing ? existing.minQty : 1}" class="w-full h-11 px-3 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-pinkbg-ink mb-1">Unità</label>
+                            <input type="text" id="inv-unit" value="${existing ? escapeHtml(existing.unit || 'pz') : 'pz'}" placeholder="pz / flaconi" class="w-full h-11 px-3 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-pinkbg-primary text-white font-bold text-sm shadow-md active:scale-[0.98] transition">
+                        ${existing ? 'Salva Modifiche' : 'Aggiungi in Magazzino'}
+                    </button>
+                </form>
+            `);
+        }
+
+        function saveInventoryForm(e, itemId) {
+            e.preventDefault();
+            const name = document.getElementById('inv-name').value.trim();
+            const category = document.getElementById('inv-category').value;
+            const brand = document.getElementById('inv-brand').value.trim();
+            const unitCost = parseFloat(document.getElementById('inv-cost').value) || 0;
+            const qty = Math.max(0, parseInt(document.getElementById('inv-qty').value, 10) || 0);
+            const minQty = Math.max(0, parseInt(document.getElementById('inv-min').value, 10) || 0);
+            const unit = document.getElementById('inv-unit').value.trim() || 'pz';
+            if (!name) return;
+
+            if (itemId) {
+                const idx = appData.inventory.findIndex(i => i.id === itemId);
+                if (idx !== -1) {
+                    appData.inventory[idx] = { ...appData.inventory[idx], name, category, brand, unitCost, qty, minQty, unit };
+                }
+                showToast('Prodotto aggiornato');
+            } else {
+                appData.inventory.push({ id: generateId('inv'), name, category, brand, unitCost, qty, minQty, unit });
+                showToast('Prodotto inserito in magazzino');
+            }
+
+            saveData();
+            closeModal();
+            renderApp();
+        }
+
+        function deleteInventoryItem(itemId) {
+            askConfirm('Elimina Prodotto', 'Vuoi rimuovere questo articolo dal magazzino?', () => {
+                appData.inventory = appData.inventory.filter(i => i.id !== itemId);
+                saveData();
+                renderApp();
+                showToast('Prodotto rimosso');
+            });
+        }
+
+        // Rifornimento rapido collegato alle Spese!
+        function openRestockExpenseModal(itemId) {
+            const item = appData.inventory.find(i => i.id === itemId);
+            if (!item) return;
+            const suggestedCost = item.unitCost ? (item.unitCost * 2).toFixed(2) : '';
+            const expCats = appData.categories.expenses;
+            const expOptions = expCats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+
+            openModal(`Rifornimento • ${item.name}`, `
+                <form onsubmit="confirmRestockExpense(event, '${item.id}')" class="space-y-3.5">
+                    <div class="bg-pinkbg-main p-3 rounded-2xl border border-pinkbg-soft text-xs">
+                        Giacenza attuale: <strong>${item.qty} ${escapeHtml(item.unit)}</strong>. Questa operazione aumenterà la scorta e registrerà la spesa nel Bilancio.
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-pinkbg-ink mb-1">Pezzi Acquistati (+)*</label>
+                            <input type="number" min="1" id="restock-qty" required value="2" class="w-full h-11 px-3 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink font-extrabold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-pinkbg-ink mb-1">Spesa Totale (€) *</label>
+                            <input type="number" step="0.01" min="0" id="restock-amount" required value="${suggestedCost}" placeholder="Es. 24.90" class="w-full h-11 px-3 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink font-extrabold">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-pinkbg-ink mb-1">Categoria Spesa</label>
+                        <select id="restock-cat" class="w-full h-11 px-3 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink text-sm font-medium">
+                            ${expOptions}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-pinkbg-ink mb-1">Data Acquisto</label>
+                        <input type="date" id="restock-date" required value="${getOffsetDateStr(0)}" class="w-full h-11 px-3 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink font-bold">
+                    </div>
+                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-pinkbg-primary text-white font-bold text-sm shadow-md active:scale-[0.98] transition">
+                        Carica Magazzino & Registra Spesa
+                    </button>
+                </form>
+            `);
+        }
+
+        function confirmRestockExpense(e, itemId) {
+            e.preventDefault();
+            const item = appData.inventory.find(i => i.id === itemId);
+            if (!item) return;
+            const addQty = parseInt(document.getElementById('restock-qty').value, 10) || 0;
+            const amount = parseFloat(document.getElementById('restock-amount').value) || 0;
+            const category = document.getElementById('restock-cat').value;
+            const date = document.getElementById('restock-date').value;
+
+            item.qty = Number(item.qty) + addQty;
+            if (addQty > 0 && amount > 0) {
+                item.unitCost = Math.round((amount / addQty) * 100) / 100;
+            }
+
+            appData.expenses.unshift({
+                id: generateId('exp'),
+                date,
+                category,
+                supplier: item.brand || 'Fornitore Nail',
+                description: `Rifornimento +${addQty} ${item.unit} ${item.name}`,
+                amount
+            });
+
+            saveData();
+            closeModal();
+            renderApp();
+            showToast(`+${addQty} caricati e spesa di ${formatCurrency(amount)} salvata!`);
+        }
+
+        // =========================================================================
+        // 4. BILANCIO, SPESE RIFORNIMENTO & REPORTISTICA MENSILE/ANNUALE
+        // =========================================================================
+        function collectAllCompletedIncomes() {
+            const rows = [];
+            appData.clients.forEach(c => {
+                (c.history || []).forEach(h => {
+                    rows.push({
+                        id: h.id,
+                        clientId: c.id,
+                        clientName: c.name,
+                        date: h.date,
+                        treatment: h.treatment,
+                        price: h.isFree ? 0 : (Number(h.price) || 0),
+                        isFree: Boolean(h.isFree || Number(h.price) === 0),
+                        paymentMethod: h.paymentMethod || 'Contanti'
+                    });
+                });
+            });
+            rows.sort((a, b) => b.date.localeCompare(a.date));
+            return rows;
+        }
+
+        function renderFinanceView() {
+            const main = document.getElementById('main-content');
+            const allIncomes = collectAllCompletedIncomes();
+            const allExpenses = [...appData.expenses].sort((a, b) => b.date.localeCompare(a.date));
+
+            // Ricava gli anni disponibili
+            const yearsSet = new Set([new Date().getFullYear()]);
+            allIncomes.forEach(r => { if (r.date) yearsSet.add(parseInt(r.date.slice(0, 4), 10)); });
+            allExpenses.forEach(x => { if (x.date) yearsSet.add(parseInt(x.date.slice(0, 4), 10)); });
+            const years = Array.from(yearsSet).filter(Boolean).sort((a, b) => b - a);
+            if (!years.includes(uiState.reportYear)) uiState.reportYear = years[0];
+
+            const yearStr = String(uiState.reportYear);
+            const monthFilter = uiState.reportMonth; // 'ALL' o '01'..'12'
+
+            const matchesPeriod = (dateStr) => {
+                if (!dateStr || !dateStr.startsWith(yearStr)) return false;
+                if (monthFilter === 'ALL') return true;
+                return dateStr.slice(5, 7) === monthFilter;
+            };
+
+            const periodIncomes = allIncomes.filter(r => matchesPeriod(r.date));
+            const periodExpenses = allExpenses.filter(x => matchesPeriod(x.date));
+
+            const totalRev = periodIncomes.reduce((s, r) => s + r.price, 0);
+            const totalExp = periodExpenses.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+            const netProfit = totalRev - totalExp;
+            const paidCount = periodIncomes.filter(r => !r.isFree && r.price > 0).length;
+            const freeCount = periodIncomes.filter(r => r.isFree || r.price === 0).length;
+            const avgTicket = paidCount > 0 ? (totalRev / paidCount) : 0;
+
+            const monthNames = [
+                { val: 'ALL', label: 'Tutto l’anno (Report Annuale)' },
+                { val: '01', label: 'Gennaio' }, { val: '02', label: 'Febbraio' },
+                { val: '03', label: 'Marzo' }, { val: '04', label: 'Aprile' },
+                { val: '05', label: 'Maggio' }, { val: '06', label: 'Giugno' },
+                { val: '07', label: 'Luglio' }, { val: '08', label: 'Agosto' },
+                { val: '09', label: 'Settembre' }, { val: '10', label: 'Ottobre' },
+                { val: '11', label: 'Novembre' }, { val: '12', label: 'Dicembre' }
+            ];
+            const shortMonths = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'];
+
+            let html = `
+            <!-- Selettore Anno e Mese -->
+            <div class="bg-pinkbg-light border border-pinkbg-soft rounded-3xl p-3.5 shadow-sm space-y-3">
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="block text-[10px] font-extrabold uppercase text-pinkbg-dark/75 mb-1">Anno</label>
+                        <select onchange="setReportYear(this.value)" class="w-full h-10 px-2.5 rounded-2xl bg-pinkbg-main border border-pinkbg-soft font-extrabold text-xs text-pinkbg-ink">
+                            ${years.map(y => `<option value="${y}" ${y === uiState.reportYear ? 'selected' : ''}>${y}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="col-span-2">
+                        <label class="block text-[10px] font-extrabold uppercase text-pinkbg-dark/75 mb-1">Periodo di Analisi</label>
+                        <select onchange="setReportMonth(this.value)" class="w-full h-10 px-3 rounded-2xl bg-pinkbg-main border border-pinkbg-soft font-extrabold text-xs text-pinkbg-ink">
+                            ${monthNames.map(m => `<option value="${m.val}" ${m.val === monthFilter ? 'selected' : ''}>${m.label}</option>`).join('')}
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Riepilogo KPI Incassi / Spese / Utile Netto -->
+                <div class="grid grid-cols-3 gap-2 pt-1">
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-2.5 text-center">
+                        <span class="block text-[10px] font-bold text-emerald-800 uppercase">Incassi</span>
+                        <span class="text-sm font-extrabold text-emerald-700">${formatCurrency(totalRev)}</span>
+                    </div>
+                    <div class="bg-rose-50 border border-rose-200 rounded-2xl p-2.5 text-center">
+                        <span class="block text-[10px] font-bold text-rose-800 uppercase">Spese Mat.</span>
+                        <span class="text-sm font-extrabold text-rose-700">${formatCurrency(totalExp)}</span>
+                    </div>
+                    <div class="bg-pinkbg-main border border-pinkbg-soft rounded-2xl p-2.5 text-center">
+                        <span class="block text-[10px] font-bold text-pinkbg-dark uppercase">Utile Netto</span>
+                        <span class="text-sm font-extrabold ${netProfit >= 0 ? 'text-pinkbg-primary' : 'text-rose-700'}">${formatCurrency(netProfit)}</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 text-center text-[11px] bg-white/80 rounded-2xl p-2 border border-pinkbg-soft/60">
+                    <div>Lavori pagati: <strong class="text-pinkbg-ink">${paidCount}</strong></div>
+                    <div>Omaggi (0€): <strong class="text-amber-700">${freeCount}</strong></div>
+                    <div>Media: <strong class="text-pinkbg-primary">${formatCurrency(avgTicket)}</strong></div>
+                </div>
+            </div>
+
+            <!-- Sotto-schede Bilancio -->
+            <div class="grid grid-cols-3 gap-1.5 bg-pinkbg-light border border-pinkbg-soft p-1 rounded-2xl">
+                <button type="button" onclick="setFinanceSubTab('report')" class="py-2 rounded-xl text-xs font-bold transition ${uiState.financeSubTab === 'report' ? 'bg-pinkbg-primary text-white shadow-sm' : 'text-pinkbg-ink/75'}">
+                    Confronto Mesi
+                </button>
+                <button type="button" onclick="setFinanceSubTab('expenses')" class="py-2 rounded-xl text-xs font-bold transition ${uiState.financeSubTab === 'expenses' ? 'bg-pinkbg-primary text-white shadow-sm' : 'text-pinkbg-ink/75'}">
+                    Spese (${periodExpenses.length})
+                </button>
+                <button type="button" onclick="setFinanceSubTab('incomes')" class="py-2 rounded-xl text-xs font-bold transition ${uiState.financeSubTab === 'incomes' ? 'bg-pinkbg-primary text-white shadow-sm' : 'text-pinkbg-ink/75'}">
+                    Incassi (${periodIncomes.length})
+                </button>
+            </div>`;
+
+            if (uiState.financeSubTab === 'report') {
+                // Calcolo confronto mese per mese per l'anno selezionato
+                const monthlyStats = Array.from({ length: 12 }, (_, i) => {
+                    const mCode = String(i + 1).padStart(2, '0');
+                    const prefix = `${yearStr}-${mCode}`;
+                    const inc = allIncomes.filter(r => r.date && r.date.startsWith(prefix)).reduce((s, r) => s + r.price, 0);
+                    const exp = allExpenses.filter(x => x.date && x.date.startsWith(prefix)).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+                    const omaggi = allIncomes.filter(r => r.date && r.date.startsWith(prefix) && r.isFree).length;
+                    return { idx: i, mCode, label: shortMonths[i], inc, exp, net: inc - exp, omaggi };
+                });
+
+                const maxBarVal = Math.max(10, ...monthlyStats.map(m => Math.max(m.inc, m.exp)));
+
+                // Spese raggruppate per categoria nel periodo selezionato
+                const expByCat = {};
+                periodExpenses.forEach(x => {
+                    expByCat[x.category] = (expByCat[x.category] || 0) + (Number(x.amount) || 0);
+                });
+                const expCatEntries = Object.entries(expByCat).sort((a, b) => b[1] - a[1]);
+
+                html += `
+                <div class="bg-pinkbg-light border border-pinkbg-soft rounded-3xl p-4 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-extrabold uppercase text-pinkbg-ink">Confronto Mensile ${yearStr}</h3>
+                        <div class="flex items-center gap-2.5 text-[10px] font-bold">
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Incassi</span>
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>Spese</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        ${monthlyStats.map(m => {
+                            const incPct = Math.round((m.inc / maxBarVal) * 100);
+                            const expPct = Math.round((m.exp / maxBarVal) * 100);
+                            const isSelectedM = monthFilter === m.mCode;
+                            return `
+                            <div onclick="setReportMonth('${m.mCode}')" class="p-2.5 rounded-2xl border transition cursor-pointer ${isSelectedM ? 'bg-pinkbg-main border-pinkbg-primary' : 'bg-white/75 border-pinkbg-soft/60'}">
+                                <div class="flex items-center justify-between text-xs mb-1.5">
+                                    <span class="font-extrabold text-pinkbg-ink">${m.label} ${m.omaggi > 0 ? `<span class="text-[10px] font-semibold text-amber-700">(${m.omaggi} omaggi)</span>` : ''}</span>
+                                    <span class="font-extrabold ${m.net >= 0 ? 'text-pinkbg-primary' : 'text-rose-700'}">Saldo: ${formatCurrency(m.net)}</span>
+                                </div>
+                                <div class="space-y-1">
+                                    <div class="flex items-center gap-2">
+                                        <div class="flex-1 h-2 bg-emerald-100 rounded-full overflow-hidden">
+                                            <div class="h-full bg-emerald-500 rounded-full" style="width:${incPct}%"></div>
+                                        </div>
+                                        <span class="text-[10px] font-bold text-emerald-800 w-16 text-right">${formatCurrency(m.inc)}</span>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <div class="flex-1 h-2 bg-rose-100 rounded-full overflow-hidden">
+                                            <div class="h-full bg-rose-500 rounded-full" style="width:${expPct}%"></div>
+                                        </div>
+                                        <span class="text-[10px] font-bold text-rose-800 w-16 text-right">${formatCurrency(m.exp)}</span>
+                                    </div>
+                                </div>
+                            </div>`;
+                        }).join('')}
+                    </div>
+                </div>
+
+                <!-- Dettaglio Spese per Categoria -->
+                <div class="bg-pinkbg-light border border-pinkbg-soft rounded-3xl p-4 shadow-sm space-y-2.5">
+                    <h3 class="text-xs font-extrabold uppercase text-pinkbg-ink">Ripartizione Spese Materiali</h3>
+                    ${expCatEntries.length === 0
+                        ? `<p class="text-xs text-pinkbg-ink/65">Nessuna spesa registrata nel periodo selezionato.</p>`
+                        : expCatEntries.map(([cat, val]) => `
+                            <div class="flex items-center justify-between text-xs bg-pinkbg-main/60 px-3 py-2 rounded-xl">
+                                <span class="font-semibold text-pinkbg-ink">${escapeHtml(cat)}</span>
+                                <span class="font-extrabold text-rose-700">${formatCurrency(val)}</span>
+                            </div>
+                        `).join('')
+                    }
+                </div>`;
+
+            } else if (uiState.financeSubTab === 'expenses') {
+                html += `
+                <button type="button" onclick="openExpenseModal()" class="w-full py-3 rounded-2xl bg-pinkbg-primary text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm active:scale-95">
+                    <i class="ph-bold ph-plus"></i> Registra Nuova Spesa Rifornimento
+                </button>`;
+
+                if (periodExpenses.length === 0) {
+                    html += `
+                    <div class="bg-pinkbg-light border border-pinkbg-soft rounded-3xl p-8 text-center space-y-2">
+                        <i class="ph-fill ph-receipt text-4xl text-pinkbg-accent"></i>
+                        <p class="font-bold text-pinkbg-ink">Nessuna spesa nel periodo</p>
+                        <p class="text-xs text-pinkbg-ink/70">Registra ogni ordine di gel, punte, lime o attrezzature per monitorare i costi.</p>
+                    </div>`;
+                } else {
+                    html += `<div class="space-y-2.5">`;
+                    periodExpenses.forEach(ex => {
+                        html += `
+                        <div class="bg-pinkbg-light border border-pinkbg-soft rounded-3xl p-3.5 shadow-sm flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="text-[10px] font-bold bg-pinkbg-main text-pinkbg-dark px-2 py-0.5 rounded-full">${formatDateIT(ex.date)}</span>
+                                    <span class="text-[10px] font-bold bg-rose-100 text-rose-800 px-2 py-0.5 rounded-full">${escapeHtml(ex.category)}</span>
+                                </div>
+                                <h4 class="font-bold text-sm text-pinkbg-ink mt-1">${escapeHtml(ex.description)}</h4>
+                                ${ex.supplier ? `<p class="text-[11px] text-pinkbg-ink/65">Fornitore: ${escapeHtml(ex.supplier)}</p>` : ''}
+                            </div>
+                            <div class="text-right shrink-0 space-y-1.5">
+                                <span class="block font-extrabold text-sm text-rose-700">-${formatCurrency(ex.amount)}</span>
+                                <div class="flex items-center justify-end gap-1">
+                                    <button type="button" onclick="openExpenseModal('${ex.id}')" class="w-7 h-7 rounded-lg bg-pinkbg-main text-pinkbg-ink flex items-center justify-center">
+                                        <i class="ph-bold ph-pencil-simple text-xs"></i>
+                                    </button>
+                                    <button type="button" onclick="deleteExpense('${ex.id}')" class="w-7 h-7 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center">
+                                        <i class="ph-bold ph-trash text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>`;
+                    });
+                    html += `</div>`;
+                }
+
+            } else if (uiState.financeSubTab === 'incomes') {
+                if (periodIncomes.length === 0) {
+                    html += `
+                    <div class="bg-pinkbg-light border border-pinkbg-soft rounded-3xl p-8 text-center space-y-2">
+                        <i class="ph-fill ph-coins text-4xl text-pinkbg-accent"></i>
+                        <p class="font-bold text-pinkbg-ink">Nessun lavoro registrato nel periodo</p>
+                        <p class="text-xs text-pinkbg-ink/70">Completa gli appuntamenti in Agenda o aggiungi un lavoro nella scheda Cliente.</p>
+                    </div>`;
+                } else {
+                    html += `<div class="space-y-2.5">`;
+                    periodIncomes.forEach(inc => {
+                        html += `
+                        <div onclick="openClientFromApt('${inc.clientId}')" class="bg-pinkbg-light border border-pinkbg-soft rounded-3xl p-3.5 shadow-sm flex items-center justify-between gap-2 cursor-pointer active:scale-[0.99]">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[10px] font-bold bg-pinkbg-main text-pinkbg-dark px-2 py-0.5 rounded-full">${formatDateIT(inc.date)}</span>
+                                    <span class="text-[10px] font-semibold text-pinkbg-ink/65">${escapeHtml(inc.paymentMethod)}</span>
+                                </div>
+                                <h4 class="font-extrabold text-sm text-pinkbg-ink mt-1 truncate">${escapeHtml(inc.clientName)}</h4>
+                                <p class="text-xs text-pinkbg-primary font-semibold truncate">${escapeHtml(inc.treatment)}</p>
+                            </div>
+                            <div class="shrink-0 text-right">
+                                ${inc.isFree
+                                    ? `<span class="px-2.5 py-1 rounded-xl bg-amber-100 text-amber-800 font-extrabold text-xs">OMAGGIO (0 €)</span>`
+                                    : `<span class="px-2.5 py-1 rounded-xl bg-emerald-100 text-emerald-800 font-extrabold text-sm">+${formatCurrency(inc.price)}</span>`
+                                }
+                            </div>
+                        </div>`;
+                    });
+                    html += `</div>`;
+                }
+            }
+
+            main.innerHTML = html;
+        }
+
+        function setReportYear(y) {
+            uiState.reportYear = parseInt(y, 10) || new Date().getFullYear();
+            renderFinanceView();
+        }
+
+        function setReportMonth(m) {
+            uiState.reportMonth = m;
+            renderFinanceView();
+        }
+
+        function setFinanceSubTab(sub) {
+            uiState.financeSubTab = sub;
+            renderFinanceView();
+        }
+
+        function openExpenseModal(expId = null) {
+            const existing = expId ? appData.expenses.find(x => x.id === expId) : null;
+            const cats = appData.categories.expenses;
+            const curCat = existing ? existing.category : cats[0];
+            const catList = cats.includes(curCat) ? cats : [curCat, ...cats];
+            const catOptions = catList.map(c => `<option value="${escapeHtml(c)}" ${c === curCat ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('');
+
+            openModal(existing ? 'Modifica Spesa Rifornimento' : 'Nuova Spesa Rifornimento', `
+                <form onsubmit="saveExpenseForm(event, '${expId || ''}')" class="space-y-3.5">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-pinkbg-ink mb-1">Data Spesa *</label>
+                            <input type="date" id="exp-date" required value="${existing ? existing.date : getOffsetDateStr(0)}" class="w-full h-11 px-3 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink text-xs font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-pinkbg-ink mb-1">Importo (€) *</label>
+                            <input type="number" step="0.01" min="0.1" id="exp-amount" required value="${existing ? existing.amount : ''}" placeholder="Es. 54.90" class="w-full h-11 px-3 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink font-extrabold">
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="text-xs font-bold text-pinkbg-ink">Categoria Spesa *</label>
+                            <button type="button" onclick="openCategoriesModal('expenses')" class="text-[11px] font-bold text-pinkbg-primary underline">Personalizza</button>
+                        </div>
+                        <select id="exp-category" class="w-full h-11 px-3 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink text-sm font-medium">
+                            ${catOptions}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-pinkbg-ink mb-1">Materiali Acquistati / Descrizione *</label>
+                        <input type="text" id="exp-desc" required value="${existing ? escapeHtml(existing.description) : ''}" placeholder="Es. 3 Gel Costruttori, Cleaner 1L, Punte Fresa" class="w-full h-11 px-3 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-pinkbg-ink mb-1">Fornitore / Negozio</label>
+                        <input type="text" id="exp-supplier" value="${existing ? escapeHtml(existing.supplier || '') : ''}" placeholder="Es. Forniture Nail Pro" class="w-full h-11 px-3 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink">
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-pinkbg-primary text-white font-bold text-sm shadow-md active:scale-[0.98] transition">
+                        ${existing ? 'Aggiorna Spesa' : 'Registra Spesa nel Bilancio'}
+                    </button>
+                </form>
+            `);
+        }
+
+        function saveExpenseForm(e, expId) {
+            e.preventDefault();
+            const date = document.getElementById('exp-date').value;
+            const amount = parseFloat(document.getElementById('exp-amount').value) || 0;
+            const category = document.getElementById('exp-category').value;
+            const description = document.getElementById('exp-desc').value.trim();
+            const supplier = document.getElementById('exp-supplier').value.trim();
+            if (!description || amount <= 0) return;
+
+            if (expId) {
+                const idx = appData.expenses.findIndex(x => x.id === expId);
+                if (idx !== -1) {
+                    appData.expenses[idx] = { ...appData.expenses[idx], date, amount, category, description, supplier };
+                }
+                showToast('Spesa aggiornata');
+            } else {
+                appData.expenses.unshift({
+                    id: generateId('exp'),
+                    date,
+                    amount,
+                    category,
+                    description,
+                    supplier
+                });
+                uiState.financeSubTab = 'expenses';
+                showToast('Spesa salvata nel bilancio');
+            }
+
+            saveData();
+            closeModal();
+            renderApp();
+        }
+
+        function deleteExpense(expId) {
+            askConfirm('Elimina Spesa', 'Vuoi rimuovere questa spesa dal bilancio?', () => {
+                appData.expenses = appData.expenses.filter(x => x.id !== expId);
+                saveData();
+                renderApp();
+                showToast('Spesa eliminata');
+            });
+        }
+
+        // =========================================================================
+        // 5. BUONI REGALO
+        // =========================================================================
+        function getVoucherStatus(voucher) {
+            const today = getOffsetDateStr(0);
+            if (Number(voucher.remainingAmount) <= 0) {
+                return { label: 'Esaurito', badgeClass: 'bg-stone-200 text-stone-700', code: 'DEPLETED' };
+            }
+            if (voucher.expiryDate && voucher.expiryDate < today) {
+                return { label: 'Scaduto', badgeClass: 'bg-rose-100 text-rose-800 border border-rose-300', code: 'EXPIRED' };
+            }
+            return { label: 'Attivo', badgeClass: 'bg-emerald-100 text-emerald-800 border border-emerald-300', code: 'ACTIVE' };
+        }
+
+        function renderVouchersView() {
+            const main = document.getElementById('main-content');
+            const q = uiState.voucherSearch.trim().toLowerCase();
+
+            const filtered = appData.vouchers
+                .filter(v => !q ||
+                    v.code.toLowerCase().includes(q) ||
+                    v.recipientName.toLowerCase().includes(q) ||
+                    v.buyerName.toLowerCase().includes(q)
+                )
+                .sort((a, b) => b.issueDate.localeCompare(a.issueDate));
+
+            let html = `
+            <div class="relative">
+                <i class="ph-bold ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-pinkbg-primary text-lg"></i>
+                <input type="search" id="voucher-search-input" value="${escapeHtml(uiState.voucherSearch)}" oninput="handleVoucherSearch(this.value)"
+                    placeholder="Cerca codice (es. ROSA-8492) o beneficiaria..."
+                    class="w-full h-12 pl-11 pr-4 rounded-2xl bg-pinkbg-light border border-pinkbg-soft text-pinkbg-ink placeholder-pinkbg-ink/45 font-medium shadow-sm focus:outline-none focus:border-pinkbg-primary">
+            </div>`;
+
+            if (filtered.length === 0) {
+                html += `
+                <div class="bg-pinkbg-light border border-pinkbg-soft rounded-3xl p-8 text-center space-y-2">
+                    <i class="ph-fill ph-gift text-4xl text-pinkbg-accent"></i>
+                    <p class="font-bold text-pinkbg-ink">Nessun buono regalo</p>
+                    <p class="text-xs text-pinkbg-ink/70">Tocca "+ Buono" in alto per creare una Gift Card Rosanna Nails.</p>
+                </div>`;
+            } else {
+                html += `<div class="space-y-3.5">`;
+                filtered.forEach(v => {
+                    const st = getVoucherStatus(v);
+                    const pct = v.initialAmount > 0 ? Math.min(100, Math.round((v.remainingAmount / v.initialAmount) * 100)) : 0;
+
+                    html += `
+                    <div class="bg-gradient-to-br from-pinkbg-light via-white to-pinkbg-main border-2 border-pinkbg-soft rounded-3xl p-4 shadow-sm space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" onclick="copyVoucherCode('${v.id}')" class="px-3 py-1 rounded-xl bg-pinkbg-primary text-white font-extrabold text-xs tracking-wider flex items-center gap-1.5 shadow-sm active:scale-95">
+                                        <span>${escapeHtml(v.code)}</span>
+                                        <i class="ph-bold ph-copy text-xs"></i>
+                                    </button>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${st.badgeClass}">${st.label}</span>
+                                </div>
+                                <h3 class="font-extrabold text-base text-pinkbg-ink mt-2">Per: ${escapeHtml(v.recipientName)}</h3>
+                                <p class="text-xs text-pinkbg-ink/70">Da: <strong>${escapeHtml(v.buyerName)}</strong></p>
+                            </div>
+
+                            <div class="text-right">
+                                <span class="block text-[10px] font-bold uppercase text-pinkbg-ink/60">Residuo</span>
+                                <span class="text-xl font-extrabold text-pinkbg-primary">${formatCurrency(v.remainingAmount)}</span>
+                                <span class="block text-[11px] text-pinkbg-ink/60">su ${formatCurrency(v.initialAmount)}</span>
+                            </div>
+                        </div>
+
+                        <div class="w-full h-2 rounded-full bg-pinkbg-soft/50 overflow-hidden">
+                            <div class="h-full bg-gradient-to-r from-pinkbg-primary to-pinkbg-accent rounded-full" style="width:${pct}%"></div>
+                        </div>
+
+                        <div class="flex items-center justify-between text-[11px] text-pinkbg-ink/75">
+                            <span>Emesso: <strong>${formatDateIT(v.issueDate)}</strong></span>
+                            <span>Scade: <strong>${formatDateIT(v.expiryDate)}</strong></span>
+                        </div>
+
+                        ${v.notes ? `<p class="text-xs text-pinkbg-ink/80 bg-pinkbg-main/60 px-3 py-1.5 rounded-xl">${escapeHtml(v.notes)}</p>` : ''}
+
+                        ${Array.isArray(v.usages) && v.usages.length > 0 ? `
+                        <div class="bg-pinkbg-main/50 rounded-2xl p-2.5 space-y-1">
+                            <p class="text-[10px] font-bold uppercase text-pinkbg-dark">Utilizzi registrati</p>
+                            ${v.usages.map(u => `
+                                <div class="flex items-center justify-between text-xs">
+                                    <span class="text-pinkbg-ink/80">${formatDateIT(u.date)} • ${escapeHtml(u.note || 'Trattamento')}</span>
+                                    <span class="font-bold text-rose-700">-${formatCurrency(u.amount)}</span>
+                                </div>
+                            `).join('')}
+                        </div>` : ''}
+
+                        <div class="pt-1 flex items-center justify-between gap-2 border-t border-pinkbg-soft/60">
+                            ${st.code === 'ACTIVE' ? `
+                            <button type="button" onclick="openRedeemVoucherModal('${v.id}')" class="flex-1 py-2.5 px-3 rounded-2xl bg-pinkbg-primary text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
+                                <i class="ph-bold ph-hand-coins text-base"></i>
+                                <span>Scala Importo</span>
+                            </button>` : `
+                            <span class="text-xs font-semibold text-pinkbg-ink/60">Non utilizzabile (${st.label.toLowerCase()})</span>`}
+
+                            <button type="button" onclick="deleteVoucher('${v.id}')" class="w-9 h-9 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center active:scale-90">
+                                <i class="ph-bold ph-trash text-base"></i>
+                            </button>
+                        </div>
+                    </div>`;
+                });
+                html += `</div>`;
+            }
+
+            main.innerHTML = html;
+        }
+
+        function handleVoucherSearch(val) {
+            uiState.voucherSearch = val;
+            renderVouchersView();
+            const input = document.getElementById('voucher-search-input');
+            if (input) {
+                input.focus();
+                input.setSelectionRange(val.length, val.length);
+            }
+        }
+
+        function refreshGeneratedVoucherCode() {
+            const el = document.getElementById('voc-code');
+            if (el) el.value = generateUniqueVoucherCode();
+        }
+
+        function openVoucherModal() {
+            const newCode = generateUniqueVoucherCode();
+            const today = getOffsetDateStr(0);
+            const sixMonths = getOffsetDateStr(180);
+
+            openModal('Nuovo Buono Regalo', `
+                <form onsubmit="saveVoucherForm(event)" class="space-y-3.5">
+                    <div class="bg-pinkbg-main p-3.5 rounded-2xl border border-pinkbg-soft flex items-center justify-between">
+                        <div>
+                            <span class="block text-[10px] font-bold uppercase text-pinkbg-dark">Codice Gift Card</span>
+                            <input type="text" id="voc-code" readonly value="${newCode}" class="bg-transparent font-extrabold text-lg text-pinkbg-primary focus:outline-none w-36">
+                        </div>
+                        <button type="button" onclick="refreshGeneratedVoucherCode()" class="px-3 py-1.5 rounded-xl bg-pinkbg-light border border-pinkbg-soft text-pinkbg-primary text-xs font-bold active:scale-95">
+                            Cambia
+                        </button>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-pinkbg-ink mb-1">Beneficiaria (chi riceve il buono) *</label>
+                        <input type="text" id="voc-recipient" required placeholder="Es. Federica Galli" class="w-full h-11 px-3 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink font-medium">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-pinkbg-ink mb-1">Acquirente (chi fa il regalo) *</label>
+                        <input type="text" id="voc-buyer" required placeholder="Es. Matteo Longo" class="w-full h-11 px-3 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink font-medium">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-pinkbg-ink mb-1">Valore Buono (€) *</label>
+                        <input type="number" step="0.5" min="5" id="voc-amount" required value="50" class="w-full h-11 px-3 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink font-extrabold">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-pinkbg-ink mb-1">Emissione *</label>
+                            <input type="date" id="voc-issue" required value="${today}" class="w-full h-11 px-3 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink text-xs font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-pinkbg-ink mb-1">Scadenza *</label>
+                            <input type="date" id="voc-expiry" required value="${sixMonths}" class="w-full h-11 px-3 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink text-xs font-bold">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-pinkbg-ink mb-1">Note / Dedica</label>
+                        <input type="text" id="voc-notes" placeholder="Es. Regalo Compleanno" class="w-full h-11 px-3 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink">
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-pinkbg-primary text-white font-bold text-sm shadow-md active:scale-[0.98] transition">
+                        Emetti Buono Regalo
+                    </button>
+                </form>
+            `);
+        }
+
+        function saveVoucherForm(e) {
+            e.preventDefault();
+            const code = document.getElementById('voc-code').value.trim();
+            const recipientName = document.getElementById('voc-recipient').value.trim();
+            const buyerName = document.getElementById('voc-buyer').value.trim();
+            const initialAmount = parseFloat(document.getElementById('voc-amount').value) || 0;
+            const issueDate = document.getElementById('voc-issue').value;
+            const expiryDate = document.getElementById('voc-expiry').value;
+            const notes = document.getElementById('voc-notes').value.trim();
+
+            if (!recipientName || !buyerName || initialAmount <= 0) return;
+
+            appData.vouchers.unshift({
+                id: generateId('voc'),
+                code,
+                buyerName,
+                recipientName,
+                initialAmount,
+                remainingAmount: initialAmount,
+                issueDate,
+                expiryDate,
+                notes,
+                usages: []
+            });
+
+            saveData();
+            closeModal();
+            renderApp();
+            showToast(`Buono ${code} creato!`);
+        }
+
+        function fillFullRedeemAmount(val) {
+            const el = document.getElementById('redeem-amount');
+            if (el) el.value = String(val);
+        }
+
+        function openRedeemVoucherModal(voucherId) {
+            const v = appData.vouchers.find(x => x.id === voucherId);
+            if (!v) return;
+
+            openModal(`Usa Buono ${v.code}`, `
+                <form onsubmit="confirmRedeemVoucher(event, '${v.id}')" class="space-y-4">
+                    <div class="bg-pinkbg-main p-3.5 rounded-2xl border border-pinkbg-soft flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-pinkbg-ink/75">Cliente: <strong>${escapeHtml(v.recipientName)}</strong></p>
+                            <p class="text-sm font-extrabold text-pinkbg-primary mt-0.5">Disponibile: ${formatCurrency(v.remainingAmount)}</p>
+                        </div>
+                        <button type="button" onclick="fillFullRedeemAmount(${Number(v.remainingAmount)})" class="px-3 py-1.5 rounded-xl bg-pinkbg-primary text-white text-xs font-bold active:scale-95">
+                            Tutto
+                        </button>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-pinkbg-ink mb-1">Importo da scalare (€) *</label>
+                        <input type="number" step="0.5" min="0.5" max="${v.remainingAmount}" id="redeem-amount" required value="${v.remainingAmount}" class="w-full h-12 px-3 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink font-extrabold text-lg">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-pinkbg-ink mb-1">Trattamento eseguito</label>
+                        <input type="text" id="redeem-note" placeholder="Es. Refill Gel + Babyboomer" class="w-full h-11 px-3 rounded-2xl bg-white border border-pinkbg-soft text-pinkbg-ink">
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-pinkbg-primary text-white font-bold text-sm shadow-md active:scale-[0.98] transition">
+                        Conferma Utilizzo
+                    </button>
+                </form>
+            `);
+        }
+
+        function confirmRedeemVoucher(e, voucherId) {
+            e.preventDefault();
+            const v = appData.vouchers.find(x => x.id === voucherId);
+            if (!v) return;
+
+            const amount = parseFloat(document.getElementById('redeem-amount').value) || 0;
+            const note = document.getElementById('redeem-note').value.trim() || 'Seduta in studio';
+
+            if (amount <= 0 || amount > v.remainingAmount) {
+                showToast('Importo superiore al credito disponibile', 'error');
+                return;
+            }
+
+            v.remainingAmount = Math.max(0, Math.round((v.remainingAmount - amount) * 100) / 100);
+            if (!Array.isArray(v.usages)) v.usages = [];
+            v.usages.unshift({ date: getOffsetDateStr(0), amount, note });
+
+            saveData();
+            closeModal();
+            renderApp();
+            showToast(`Scalati ${formatCurrency(amount)}. Residuo: ${formatCurrency(v.remainingAmount)}`);
+        }
+
+        function deleteVoucher(voucherId) {
+            askConfirm('Elimina Buono', 'Vuoi eliminare definitivamente questa Gift Card?', () => {
+                appData.vouchers = appData.vouchers.filter(v => v.id !== voucherId);
+                saveData();
+                renderApp();
+                showToast('Buono eliminato');
+            });
+        }
+
+        // =========================================================================
+        // BACKUP SU ICLOUD DRIVE (WEB SHARE API iOS) & IMPOSTAZIONI IPHONE 14
+        // =========================================================================
+        function openSettingsModal() {
+            openModal('Backup iCloud & Guida iPhone 14', `
+                <div class="space-y-4">
+                    <!-- Backup iCloud Drive -->
+                    <div class="bg-white border border-pinkbg-soft rounded-2xl p-3.5 space-y-2.5">
+                        <div class="flex items-center gap-2 text-pinkbg-primary font-extrabold text-sm">
+                            <i class="ph-fill ph-cloud-arrow-up text-lg"></i>
+                            <span>Backup Database su iCloud Drive</span>
+                        </div>
+                        <p class="text-xs text-pinkbg-ink/75 leading-relaxed">
+                            Tocca <strong>Salva su iCloud Drive</strong>: su iPhone 14 si aprirà il menu nativo iOS, scegli <strong>"Salva su File"</strong> &rarr; <strong>iCloud Drive</strong> per custodire l'intero archivio nel tuo cloud Apple.
+                        </p>
+
+                        <button type="button" onclick="shareBackupToICloud()" class="w-full py-3 rounded-2xl bg-pinkbg-primary text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm active:scale-95 transition">
+                            <i class="ph-bold ph-cloud-check text-base"></i>
+                            <span>Salva / Condividi Backup su iCloud Drive</span>
+                        </button>
+
+                        <button type="button" onclick="exportBackupJson()" class="w-full py-2.5 rounded-2xl bg-pinkbg-main text-pinkbg-dark font-bold text-xs flex items-center justify-center gap-2 active:scale-95 transition">
+                            <i class="ph-bold ph-download-simple text-base"></i>
+                            <span>Scarica File Backup (.json)</span>
+                        </button>
+
+                        <label class="w-full py-2.5 rounded-2xl bg-pinkbg-light border border-pinkbg-soft text-pinkbg-ink font-bold text-xs flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition">
+                            <i class="ph-bold ph-upload-simple text-base text-pinkbg-primary"></i>
+                            <span>Ripristina Backup da iCloud / File (.json)</span>
+                            <input type="file" accept=".json,application/json" onchange="importBackupJson(event)" class="hidden">
+                        </label>
+                    </div>
+
+                    <!-- Guida rapida installazione Rosanna Nails -->
+                    <div class="bg-pinkbg-main border border-pinkbg-soft rounded-2xl p-3.5 space-y-2">
+                        <div class="flex items-center gap-2 text-pinkbg-dark font-extrabold text-xs uppercase">
+                            <i class="ph-fill ph-device-mobile-camera text-base text-pinkbg-primary"></i>
+                            <span>Icona "Rosanna Nails" su iPhone 14</span>
+                        </div>
+                        <ol class="text-xs text-pinkbg-ink/85 space-y-1 list-decimal list-inside leading-relaxed">
+                            <li>Apri questa app in <strong>Safari</strong> su iPhone 14.</li>
+                            <li>Tocca <strong>Condividi</strong> (quadrato con freccia in su) in basso.</li>
+                            <li>Scegli <strong>"Aggiungi alla schermata Home"</strong>: il nome sarà già impostato su <strong>Rosanna Nails</strong> con icona rosa dedicata!</li>
+                        </ol>
+                    </div>
+
+                    <!-- Gestione Archivio -->
+                    <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3.5 space-y-2">
+                        <h4 class="text-[11px] font-extrabold uppercase text-rose-800">Archivio Dati</h4>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="resetToDemoData()" class="py-2.5 px-3 rounded-xl bg-white border border-pinkbg-soft text-pinkbg-ink font-bold text-xs active:scale-95">
+                                Carica Esempio
+                            </button>
+                            <button type="button" onclick="clearAllData()" class="py-2.5 px-3 rounded-xl bg-rose-600 text-white font-bold text-xs active:scale-95">
+                                Inizia da Zero
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `);
+        }
+
+        function buildBackupPayloadString() {
+            return JSON.stringify({
+                exportedAt: new Date().toISOString(),
+                app: 'Rosanna Nails',
+                version: 2,
+                data: appData
+            }, null, 2);
+        }
+
+        async function shareBackupToICloud() {
+            try {
+                const fileName = `RosannaNails_Backup_${getOffsetDateStr(0)}.json`;
+                const jsonStr = buildBackupPayloadString();
+                const file = new File([jsonStr], fileName, { type: 'application/json' });
+
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({
+                        title: 'Backup Rosanna Nails',
+                        text: 'Salva questo file su iCloud Drive (Salva su File)',
+                        files: [file]
+                    });
+                    showToast('Menu iCloud aperto!');
+                } else {
+                    exportBackupJson();
+                }
+            } catch (err) {
+                if (err && err.name !== 'AbortError') {
+                    exportBackupJson();
+                }
+            }
+        }
+
+        function exportBackupJson() {
+            try {
+                const blob = new Blob([buildBackupPayloadString()], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `RosannaNails_Backup_${getOffsetDateStr(0)}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 1500);
+                showToast('Backup scaricato! Salvalo in iCloud Drive.');
+            } catch (err) {
+                showToast('Errore esportazione file', 'error');
+            }
+        }
+
+        function importBackupJson(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    const parsed = JSON.parse(ev.target.result);
+                    const source = parsed.data ? parsed.data : parsed;
+
+                    if (!Array.isArray(source.clients) || !Array.isArray(source.appointments)) {
+                        showToast('File di backup non riconosciuto', 'error');
+                        return;
+                    }
+
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(source));
+                    appData = loadData();
+                    closeModal();
+                    renderApp();
+                    showToast('Database ripristinato con successo!');
+                } catch (err) {
+                    showToast('File JSON non valido', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function resetToDemoData() {
+            askConfirm('Ripristina Dati Demo', 'Vuoi ricaricare i dati dimostrativi? I dati attuali verranno sostituiti.', () => {
+                appData = getInitialSeedData();
+                uiState.selectedClientId = null;
+                saveData();
+                closeModal();
+                renderApp();
+                showToast('Dati dimostrativi caricati');
+            });
+        }
+
+        function clearAllData() {
+            askConfirm('Inizia da Zero', 'Vuoi svuotare clienti, appuntamenti, spese e buoni mantenendo le tue categorie personalizzate?', () => {
+                appData = {
+                    categories: appData.categories,
+                    clients: [],
+                    appointments: [],
+                    inventory: [],
+                    expenses: [],
+                    vouchers: []
+                };
+                uiState.selectedClientId = null;
+                saveData();
+                closeModal();
+                renderApp();
+                showToast('Archivio pronto per le tue clienti!');
+            });
+        }
+
+        // Avvio applicazione
+        window.addEventListener('DOMContentLoaded', () => {
+            setupDynamicTouchIcon();
+            renderApp();
+        });
+    </script>
+</body>
+</html>
